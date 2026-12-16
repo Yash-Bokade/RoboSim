@@ -1,0 +1,53 @@
+{
+  "id": "capacitor-330uf",
+  "name": "330 µF 16 V radial electrolytic capacitor",
+  "category": "Capacitors",
+  "source": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-uvr.pdf",
+  "notes": "UVR, 8 × 11.5 mm. Shortened leads. White stripe indicates negative terminal.",
+  "pins": [
+    {
+      "id": "+",
+      "position": [
+        -1.75,
+        0,
+        0
+      ],
+      "kind": "positive",
+      "number": 1
+    },
+    {
+      "id": "-",
+      "position": [
+        1.75,
+        0,
+        0
+      ],
+      "kind": "negative",
+      "number": 2
+    }
+  ],
+  "mounts": [],
+  "manufacturer": "Nichicon",
+  "mpn": "UVR1C331MPD",
+  "pitchMm": 3.5,
+  "capacitanceUF": 330,
+  "ratedVoltageV": 16,
+  "tolerancePercent": 20,
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -4.0,
+      -4.02683,
+      -6.0
+    ],
+    [
+      4.02,
+      4.0,
+      11.516
+    ]
+  ],
+  "triangles": 3908,
+  "stage": "review"
+}

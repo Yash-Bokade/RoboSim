@@ -1,0 +1,57 @@
+{
+  "id": "resistor-330r",
+  "name": "330 Ω carbon film resistor, ¼ W, ±5%",
+  "category": "Resistors",
+  "source": "https://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf",
+  "notes": "CFR-25 series dimensions. Leads formed to fit a 0.1 inch grid and cut to length.",
+  "pins": [
+    {
+      "id": "1",
+      "position": [
+        -5.08,
+        0,
+        0
+      ],
+      "kind": "passive"
+    },
+    {
+      "id": "2",
+      "position": [
+        5.08,
+        0,
+        0
+      ],
+      "kind": "passive"
+    }
+  ],
+  "mounts": [],
+  "manufacturer": "Yageo",
+  "mpn": "CFR-25JR-52-330R",
+  "pitchMm": 10.16,
+  "resistanceOhm": 330,
+  "tolerancePercent": 5,
+  "powerW": 0.25,
+  "bandColors": [
+    "orange",
+    "orange",
+    "brown",
+    "gold"
+  ],
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -5.38,
+      -1.15,
+      -4.5
+    ],
+    [
+      5.38,
+      1.15,
+      2.4
+    ]
+  ],
+  "triangles": 1492,
+  "stage": "review"
+}
