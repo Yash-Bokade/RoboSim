@@ -1,0 +1,77 @@
+{
+  "id": "lm7805",
+  "name": "LM7805CT linear regulator, 5 V",
+  "category": "Voltage regulators",
+  "source": "https://www.ti.com/lit/ds/symlink/lm340.pdf",
+  "notes": "TI NDE0003B TO-220 outline. LM340T5 marking per TI package addendum. Tab is at ground. Trimmed leads, mounting plane at the shoulders. Tab hole runs along Y.",
+  "pins": [
+    {
+      "id": "IN",
+      "position": [
+        -2.54,
+        0,
+        0
+      ],
+      "kind": "power",
+      "number": 1
+    },
+    {
+      "id": "GND",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "kind": "ground",
+      "number": 2
+    },
+    {
+      "id": "OUT",
+      "position": [
+        2.54,
+        0,
+        0
+      ],
+      "kind": "power",
+      "number": 3
+    }
+  ],
+  "mounts": [
+    {
+      "id": "Tab",
+      "position": [
+        0,
+        2.035,
+        15.8
+      ],
+      "diameter": 3.84
+    }
+  ],
+  "manufacturer": "Texas Instruments",
+  "mpn": "LM7805CT/NOPB",
+  "pitchMm": 2.54,
+  "outputVoltageV": 5,
+  "tabConnection": "GND",
+  "tabHoleAxis": [
+    0,
+    1,
+    0
+  ],
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -5.09,
+      -1.875,
+      -5.0
+    ],
+    [
+      5.09,
+      2.67,
+      18.6
+    ]
+  ],
+  "triangles": 2618,
+  "stage": "review"
+}

@@ -1,0 +1,76 @@
+{
+  "id": "led-5mm-rgb",
+  "name": "5 mm RGB LED, common cathode",
+  "category": "LEDs",
+  "source": "https://www.kingbrightusa.com/images/catalog/spec/WP154A4SUREQBFZGC.pdf",
+  "notes": "Pin 1 on flat side. Shortened leads. Lens transparency and die structure are illustrative.",
+  "pins": [
+    {
+      "id": "R",
+      "position": [
+        -1.905,
+        0,
+        0
+      ],
+      "kind": "anode",
+      "number": 1
+    },
+    {
+      "id": "K",
+      "position": [
+        -0.635,
+        0,
+        0
+      ],
+      "kind": "cathode",
+      "number": 2
+    },
+    {
+      "id": "B",
+      "position": [
+        0.635,
+        0,
+        0
+      ],
+      "kind": "anode",
+      "number": 3
+    },
+    {
+      "id": "G",
+      "position": [
+        1.905,
+        0,
+        0
+      ],
+      "kind": "anode",
+      "number": 4
+    }
+  ],
+  "mounts": [],
+  "manufacturer": "Kingbright",
+  "mpn": "WP154A4SUREQBFZGC",
+  "pitchMm": 1.27,
+  "lensMaterial": "Epoxy lens",
+  "emitterMaterials": {
+    "Red die": "#ff3f56",
+    "Blue die": "#5090ff",
+    "Green die": "#56eeac"
+  },
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -2.5,
+      -2.95,
+      -7.0
+    ],
+    [
+      2.95,
+      2.95,
+      9.29945
+    ]
+  ],
+  "triangles": 5800,
+  "stage": "review"
+}

@@ -1,0 +1,98 @@
+{
+  "id": "button-b3f",
+  "name": "B3F-1000 tactile switch",
+  "category": "Switches",
+  "source": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf",
+  "notes": "6 × 6 mm standard body. Terminal numbering follows the top view on page 4. The spring legs are shown straightened for the nominal hole centers.",
+  "pins": [
+    {
+      "id": "1",
+      "position": [
+        3.25,
+        -2.25,
+        0
+      ],
+      "kind": "passive",
+      "group": "A"
+    },
+    {
+      "id": "2",
+      "position": [
+        -3.25,
+        -2.25,
+        0
+      ],
+      "kind": "passive",
+      "group": "A"
+    },
+    {
+      "id": "3",
+      "position": [
+        3.25,
+        2.25,
+        0
+      ],
+      "kind": "passive",
+      "group": "B"
+    },
+    {
+      "id": "4",
+      "position": [
+        -3.25,
+        2.25,
+        0
+      ],
+      "kind": "passive",
+      "group": "B"
+    }
+  ],
+  "mounts": [],
+  "manufacturer": "Omron",
+  "mpn": "B3F-1000",
+  "contacts": {
+    "released": [
+      [
+        "1",
+        "2"
+      ],
+      [
+        "3",
+        "4"
+      ]
+    ],
+    "pressed": [
+      [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    ]
+  },
+  "actuator": {
+    "group": "plunger",
+    "axis": [
+      0,
+      0,
+      -1
+    ],
+    "travelMm": 0.25
+  },
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -3.4,
+      -3.02,
+      -3.5
+    ],
+    [
+      3.4,
+      3.02,
+      4.3
+    ]
+  ],
+  "triangles": 5356,
+  "stage": "review"
+}

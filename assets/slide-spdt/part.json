@@ -1,0 +1,102 @@
+{
+  "id": "slide-spdt",
+  "name": "OS102011MS2QN1 slide switch",
+  "category": "Switches",
+  "source": "https://www.ckswitches.com/media/1428/os.pdf",
+  "notes": "Non-shorting ON-ON SPDT in position 2. Outer two lugs are mechanical locating tabs.",
+  "pins": [
+    {
+      "id": "1",
+      "position": [
+        -2,
+        0,
+        0
+      ],
+      "kind": "passive",
+      "label": "Throw 1"
+    },
+    {
+      "id": "2",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "kind": "passive",
+      "label": "COM"
+    },
+    {
+      "id": "3",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "kind": "passive",
+      "label": "Throw 3"
+    }
+  ],
+  "mounts": [
+    {
+      "id": "Tab -1",
+      "position": [
+        -4.1,
+        0,
+        0
+      ],
+      "diameter": 1.5
+    },
+    {
+      "id": "Tab 1",
+      "position": [
+        4.1,
+        0,
+        0
+      ],
+      "diameter": 1.5
+    }
+  ],
+  "manufacturer": "C&K",
+  "mpn": "OS102011MS2QN1",
+  "pitchMm": 2,
+  "contacts": {
+    "left": [
+      [
+        "1",
+        "2"
+      ]
+    ],
+    "right": [
+      [
+        "2",
+        "3"
+      ]
+    ]
+  },
+  "actuator": {
+    "group": "slider",
+    "axis": [
+      -1,
+      0,
+      0
+    ],
+    "travelMm": 2
+  },
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -4.3,
+      -2.186,
+      -2.8
+    ],
+    [
+      4.3,
+      2.186,
+      8.7
+    ]
+  ],
+  "triangles": 6768,
+  "stage": "review"
+}
