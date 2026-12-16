@@ -125,7 +125,7 @@ def ring(name, center, outer, inner, depth, material, rot=(0, 0, 0), n=32):
     return obj
 
 
-def sphere(name, center, radii, material, n=24):
+def sphere(name, center, radii, material, n=24, rot=(0, 0, 0)):
     x, y, z = radii
     steps = n // 2
     verts, faces = [], []
