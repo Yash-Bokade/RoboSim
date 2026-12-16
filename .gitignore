@@ -1,0 +1,14 @@
+# Local secrets and developer settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.secrets/
+
+# Local development and generated caches
+node_modules/
+.cache/
+__pycache__/
+*.blend[0-9]
+.DS_Store
