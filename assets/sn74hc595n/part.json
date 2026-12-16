@@ -1,0 +1,191 @@
+{
+  "id": "sn74hc595n",
+  "name": "SN74HC595N",
+  "category": "Integrated circuits",
+  "source": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
+  "notes": "Nominal package envelope, formed leads at seating plane. Ink is illustrative. Pin labels are abbreviated. Opposite rows are 7.62 mm apart.",
+  "pins": [
+    {
+      "id": "1",
+      "position": [
+        -8.89,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "QB"
+    },
+    {
+      "id": "2",
+      "position": [
+        -6.35,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "QC"
+    },
+    {
+      "id": "3",
+      "position": [
+        -3.81,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "QD"
+    },
+    {
+      "id": "4",
+      "position": [
+        -1.27,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "QE"
+    },
+    {
+      "id": "5",
+      "position": [
+        1.27,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "QF"
+    },
+    {
+      "id": "6",
+      "position": [
+        3.81,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "QG"
+    },
+    {
+      "id": "7",
+      "position": [
+        6.35,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "QH"
+    },
+    {
+      "id": "8",
+      "position": [
+        8.89,
+        -3.81,
+        0
+      ],
+      "kind": "ground",
+      "label": "GND"
+    },
+    {
+      "id": "9",
+      "position": [
+        8.89,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "QH'"
+    },
+    {
+      "id": "10",
+      "position": [
+        6.35,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "SRCLR"
+    },
+    {
+      "id": "11",
+      "position": [
+        3.81,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "SRCLK"
+    },
+    {
+      "id": "12",
+      "position": [
+        1.27,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "RCLK"
+    },
+    {
+      "id": "13",
+      "position": [
+        -1.27,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "OE"
+    },
+    {
+      "id": "14",
+      "position": [
+        -3.81,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "SER"
+    },
+    {
+      "id": "15",
+      "position": [
+        -6.35,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "QA"
+    },
+    {
+      "id": "16",
+      "position": [
+        -8.89,
+        3.81,
+        0
+      ],
+      "kind": "power",
+      "label": "VCC"
+    }
+  ],
+  "mounts": [],
+  "package": "PDIP-16",
+  "function": "Shift register",
+  "pitch": 2.54,
+  "rowSpacing": 7.62,
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -9.65,
+      -3.945,
+      -3.095
+    ],
+    [
+      9.65,
+      3.945,
+      3.492
+    ]
+  ],
+  "triangles": 10042,
+  "stage": "review"
+}
