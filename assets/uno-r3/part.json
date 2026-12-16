@@ -1,0 +1,686 @@
+{
+  "id": "uno-r3",
+  "name": "Arduino Uno R3",
+  "category": "microcontrollers",
+  "source": "https://docs.arduino.cc/hardware/uno-rev3/",
+  "notes": "Board outline, mounting holes, header positions and component placement from A000066 Rev3e. Simplified enclosures, assembly heights, passives and copper. The 32 sockets and two programming headers are annotated. USB, jack and unpopulated pads are visual only. The NC socket is reserved.",
+  "pins": [
+    {
+      "id": "SCL",
+      "position": [
+        -15.494,
+        24.13,
+        10.1
+      ],
+      "kind": "signal",
+      "group": "IOH",
+      "pad": 10,
+      "net": "A5",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "SDA",
+      "position": [
+        -12.954,
+        24.13,
+        10.1
+      ],
+      "kind": "signal",
+      "group": "IOH",
+      "pad": 9,
+      "net": "A4",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "AREF",
+      "position": [
+        -10.414,
+        24.13,
+        10.1
+      ],
+      "kind": "signal",
+      "group": "IOH",
+      "pad": 8,
+      "net": "AREF",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "GND",
+      "position": [
+        -7.874,
+        24.13,
+        10.1
+      ],
+      "kind": "ground",
+      "group": "IOH",
+      "pad": 7,
+      "net": "GND",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "D13",
+      "position": [
+        -5.334,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOH",
+      "pad": 6,
+      "net": "D13",
+      "pwm": false,
+      "aliases": [
+        "SCK"
+      ]
+    },
+    {
+      "id": "D12",
+      "position": [
+        -2.794,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOH",
+      "pad": 5,
+      "net": "D12",
+      "pwm": false,
+      "aliases": [
+        "MISO"
+      ]
+    },
+    {
+      "id": "D11",
+      "position": [
+        -0.254,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOH",
+      "pad": 4,
+      "net": "D11",
+      "pwm": true,
+      "aliases": [
+        "MOSI"
+      ]
+    },
+    {
+      "id": "D10",
+      "position": [
+        2.286,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOH",
+      "pad": 3,
+      "net": "D10",
+      "pwm": true,
+      "aliases": [
+        "SS"
+      ]
+    },
+    {
+      "id": "D9",
+      "position": [
+        4.826,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOH",
+      "pad": 2,
+      "net": "D9",
+      "pwm": true,
+      "aliases": []
+    },
+    {
+      "id": "D8",
+      "position": [
+        7.366,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOH",
+      "pad": 1,
+      "net": "D8",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "D7",
+      "position": [
+        11.43,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOL",
+      "pad": 8,
+      "net": "D7",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "D6",
+      "position": [
+        13.97,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOL",
+      "pad": 7,
+      "net": "D6",
+      "pwm": true,
+      "aliases": []
+    },
+    {
+      "id": "D5",
+      "position": [
+        16.51,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOL",
+      "pad": 6,
+      "net": "D5",
+      "pwm": true,
+      "aliases": []
+    },
+    {
+      "id": "D4",
+      "position": [
+        19.05,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOL",
+      "pad": 5,
+      "net": "D4",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "D3",
+      "position": [
+        21.59,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOL",
+      "pad": 4,
+      "net": "D3",
+      "pwm": true,
+      "aliases": []
+    },
+    {
+      "id": "D2",
+      "position": [
+        24.13,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOL",
+      "pad": 3,
+      "net": "D2",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "D1",
+      "position": [
+        26.67,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOL",
+      "pad": 2,
+      "net": "D1",
+      "pwm": false,
+      "aliases": [
+        "TX"
+      ]
+    },
+    {
+      "id": "D0",
+      "position": [
+        29.21,
+        24.13,
+        10.1
+      ],
+      "kind": "digital",
+      "group": "IOL",
+      "pad": 1,
+      "net": "D0",
+      "pwm": false,
+      "aliases": [
+        "RX"
+      ]
+    },
+    {
+      "id": "NC",
+      "position": [
+        -6.35,
+        -24.13,
+        10.1
+      ],
+      "kind": "reserved",
+      "group": "POWER",
+      "pad": 1,
+      "net": "NC",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "IOREF",
+      "position": [
+        -3.81,
+        -24.13,
+        10.1
+      ],
+      "kind": "power",
+      "group": "POWER",
+      "pad": 2,
+      "net": "5V",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "RESET",
+      "position": [
+        -1.27,
+        -24.13,
+        10.1
+      ],
+      "kind": "signal",
+      "group": "POWER",
+      "pad": 3,
+      "net": "RESET",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "3V3",
+      "position": [
+        1.27,
+        -24.13,
+        10.1
+      ],
+      "kind": "power",
+      "group": "POWER",
+      "pad": 4,
+      "net": "3V3",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "5V",
+      "position": [
+        3.81,
+        -24.13,
+        10.1
+      ],
+      "kind": "power",
+      "group": "POWER",
+      "pad": 5,
+      "net": "5V",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "GND1",
+      "position": [
+        6.35,
+        -24.13,
+        10.1
+      ],
+      "kind": "ground",
+      "group": "POWER",
+      "pad": 6,
+      "net": "GND",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "GND2",
+      "position": [
+        8.89,
+        -24.13,
+        10.1
+      ],
+      "kind": "ground",
+      "group": "POWER",
+      "pad": 7,
+      "net": "GND",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "VIN",
+      "position": [
+        11.43,
+        -24.13,
+        10.1
+      ],
+      "kind": "power",
+      "group": "POWER",
+      "pad": 8,
+      "net": "VIN",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "A0",
+      "position": [
+        16.51,
+        -24.13,
+        10.1
+      ],
+      "kind": "analog",
+      "group": "AD",
+      "pad": 1,
+      "net": "A0",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "A1",
+      "position": [
+        19.05,
+        -24.13,
+        10.1
+      ],
+      "kind": "analog",
+      "group": "AD",
+      "pad": 2,
+      "net": "A1",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "A2",
+      "position": [
+        21.59,
+        -24.13,
+        10.1
+      ],
+      "kind": "analog",
+      "group": "AD",
+      "pad": 3,
+      "net": "A2",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "A3",
+      "position": [
+        24.13,
+        -24.13,
+        10.1
+      ],
+      "kind": "analog",
+      "group": "AD",
+      "pad": 4,
+      "net": "A3",
+      "pwm": false,
+      "aliases": []
+    },
+    {
+      "id": "A4",
+      "position": [
+        26.67,
+        -24.13,
+        10.1
+      ],
+      "kind": "analog",
+      "group": "AD",
+      "pad": 5,
+      "net": "A4",
+      "pwm": false,
+      "aliases": [
+        "SDA"
+      ]
+    },
+    {
+      "id": "A5",
+      "position": [
+        29.21,
+        -24.13,
+        10.1
+      ],
+      "kind": "analog",
+      "group": "AD",
+      "pad": 6,
+      "net": "A5",
+      "pwm": false,
+      "aliases": [
+        "SCL"
+      ]
+    },
+    {
+      "id": "ICSP.MISO",
+      "position": [
+        29.337,
+        3.81,
+        10.15
+      ],
+      "kind": "signal",
+      "group": "ICSP",
+      "pad": 1,
+      "net": "D12"
+    },
+    {
+      "id": "ICSP.5V",
+      "position": [
+        31.877,
+        3.81,
+        10.15
+      ],
+      "kind": "power",
+      "group": "ICSP",
+      "pad": 2,
+      "net": "5V"
+    },
+    {
+      "id": "ICSP.SCK",
+      "position": [
+        29.337,
+        1.27,
+        10.15
+      ],
+      "kind": "signal",
+      "group": "ICSP",
+      "pad": 3,
+      "net": "D13"
+    },
+    {
+      "id": "ICSP.MOSI",
+      "position": [
+        31.877,
+        1.27,
+        10.15
+      ],
+      "kind": "signal",
+      "group": "ICSP",
+      "pad": 4,
+      "net": "D11"
+    },
+    {
+      "id": "ICSP.RESET",
+      "position": [
+        29.337,
+        -1.27,
+        10.15
+      ],
+      "kind": "signal",
+      "group": "ICSP",
+      "pad": 5,
+      "net": "RESET"
+    },
+    {
+      "id": "ICSP.GND",
+      "position": [
+        31.877,
+        -1.27,
+        10.15
+      ],
+      "kind": "ground",
+      "group": "ICSP",
+      "pad": 6,
+      "net": "GND"
+    },
+    {
+      "id": "ICSP1.MISO",
+      "position": [
+        -13.462,
+        20.828,
+        10.15
+      ],
+      "kind": "signal",
+      "group": "ICSP1",
+      "pad": 1,
+      "net": "MISO2"
+    },
+    {
+      "id": "ICSP1.5V",
+      "position": [
+        -13.462,
+        18.288,
+        10.15
+      ],
+      "kind": "power",
+      "group": "ICSP1",
+      "pad": 2,
+      "net": "5V"
+    },
+    {
+      "id": "ICSP1.SCK",
+      "position": [
+        -16.002,
+        20.828,
+        10.15
+      ],
+      "kind": "signal",
+      "group": "ICSP1",
+      "pad": 3,
+      "net": "SCK2"
+    },
+    {
+      "id": "ICSP1.MOSI",
+      "position": [
+        -16.002,
+        18.288,
+        10.15
+      ],
+      "kind": "signal",
+      "group": "ICSP1",
+      "pad": 4,
+      "net": "MOSI2"
+    },
+    {
+      "id": "ICSP1.RESET",
+      "position": [
+        -18.542,
+        20.828,
+        10.15
+      ],
+      "kind": "signal",
+      "group": "ICSP1",
+      "pad": 5,
+      "net": "RESET2"
+    },
+    {
+      "id": "ICSP1.GND",
+      "position": [
+        -18.542,
+        18.288,
+        10.15
+      ],
+      "kind": "ground",
+      "group": "ICSP1",
+      "pad": 6,
+      "net": "GND"
+    }
+  ],
+  "mounts": [
+    {
+      "id": "H1",
+      "position": [
+        -20.32,
+        -24.13,
+        0
+      ],
+      "diameter": 3.2
+    },
+    {
+      "id": "H2",
+      "position": [
+        -19.05,
+        24.13,
+        0
+      ],
+      "diameter": 3.2
+    },
+    {
+      "id": "H3",
+      "position": [
+        31.75,
+        8.89,
+        0
+      ],
+      "diameter": 3.2
+    },
+    {
+      "id": "H4",
+      "position": [
+        31.75,
+        -19.05,
+        0
+      ],
+      "diameter": 3.2
+    }
+  ],
+  "reference": "https://docs.arduino.cc/static/6bb7a3ca51ebee82a252f60c0b418787/A000066-cad-files.zip",
+  "referenceSha256": "532b306cb153846eafc0ca9fe991d7a4dfa0c52dcefafa2efeaebf4b845ec820",
+  "attribution": "Adapted from Arduino UNO-TH_Rev3e by Arduino. Original stylized geometry and legends.",
+  "license": "CC-BY-SA-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "boardMm": [
+    68.58,
+    53.34,
+    1.6
+  ],
+  "mpn": "A000066",
+  "logicV": 5,
+  "controller": "ATmega328P-PU",
+  "clockHz": 16000000,
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -40.63,
+      -26.67,
+      -0.96
+    ],
+    [
+      34.29,
+      26.67,
+      12.62
+    ]
+  ],
+  "triangles": 40864,
+  "stage": "review"
+}
