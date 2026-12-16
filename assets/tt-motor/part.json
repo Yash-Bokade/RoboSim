@@ -1,0 +1,115 @@
+{
+  "id": "tt-motor",
+  "name": "TT dual-shaft gearmotor, 1:48",
+  "category": "actuator",
+  "source": "https://www.adafruit.com/product/3777",
+  "notes": "Axle, mounting and body dimensions follow the linked diagram. Wires removed to expose solder tabs. Rear motor details, clip and fillets are approximate.",
+  "pins": [
+    {
+      "id": "A",
+      "position": [
+        -32.65,
+        -11.23,
+        9.3
+      ],
+      "kind": "motor",
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "B",
+      "position": [
+        -32.65,
+        11.23,
+        9.3
+      ],
+      "kind": "motor",
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    }
+  ],
+  "mounts": [
+    {
+      "id": "gearbox-a",
+      "position": [
+        -1.5,
+        -8.8,
+        0
+      ],
+      "diameter": 3
+    },
+    {
+      "id": "gearbox-b",
+      "position": [
+        -1.5,
+        8.8,
+        0
+      ],
+      "diameter": 3
+    },
+    {
+      "id": "nose",
+      "position": [
+        32.59,
+        0,
+        7.9
+      ],
+      "diameter": 3
+    }
+  ],
+  "drawing": "https://cdn-shop.adafruit.com/product-files/3777/3777_diagram.jpg",
+  "supplyV": [
+    3,
+    6
+  ],
+  "gearRatio": 48,
+  "massWithLeadsG": 30.6,
+  "speedRpmAt6V": 200,
+  "joint": {
+    "type": "continuous",
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "pivot": [
+      18.9,
+      0,
+      9.3
+    ],
+    "node": "tt-output",
+    "profile": "tt-5.4x3.7",
+    "shaftEndsZ": [
+      -9.3,
+      27.3
+    ],
+    "seatsZ": [
+      -1.5,
+      20.1
+    ],
+    "wheel": "tt-wheel"
+  },
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -35.0,
+      -12.45,
+      -9.3
+    ],
+    [
+      35.0,
+      12.45,
+      27.3
+    ]
+  ],
+  "triangles": 17759,
+  "stage": "review"
+}
