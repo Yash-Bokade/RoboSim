@@ -1,0 +1,144 @@
+{
+  "id": "hc-sr04",
+  "name": "HC-SR04 ultrasonic ranging module",
+  "category": "sensor",
+  "source": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+  "notes": "45 × 20 mm board. Header, transducer spacing, holes and rear electronics represent the common four-pin variant and vary by manufacturer.",
+  "pins": [
+    {
+      "id": "VCC",
+      "position": [
+        -3.81,
+        -15.655,
+        -1.32
+      ],
+      "kind": "power",
+      "number": 1,
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "TRIG",
+      "position": [
+        -1.27,
+        -15.655,
+        -1.32
+      ],
+      "kind": "input",
+      "number": 2,
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "ECHO",
+      "position": [
+        1.27,
+        -15.655,
+        -1.32
+      ],
+      "kind": "output",
+      "number": 3,
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "GND",
+      "position": [
+        3.81,
+        -15.655,
+        -1.32
+      ],
+      "kind": "ground",
+      "number": 4,
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "mounts": [
+    {
+      "id": "H1",
+      "position": [
+        -20.5,
+        -8.4,
+        0
+      ],
+      "diameter": 1.74
+    },
+    {
+      "id": "H2",
+      "position": [
+        -20.5,
+        8.4,
+        0
+      ],
+      "diameter": 1.74
+    },
+    {
+      "id": "H3",
+      "position": [
+        20.5,
+        -8.4,
+        0
+      ],
+      "diameter": 1.74
+    },
+    {
+      "id": "H4",
+      "position": [
+        20.5,
+        8.4,
+        0
+      ],
+      "diameter": 1.74
+    }
+  ],
+  "sensor": {
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "origin": [
+      0,
+      0.3,
+      15
+    ],
+    "frequencyHz": 40000,
+    "rangeMm": [
+      20,
+      4000
+    ],
+    "measuringAngleDeg": 15
+  },
+  "supplyV": 5,
+  "triggerMinUs": 10,
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -22.5,
+      -15.655,
+      -2.015
+    ],
+    [
+      22.5,
+      10.0,
+      15.0
+    ]
+  ],
+  "triangles": 31133,
+  "stage": "review"
+}
