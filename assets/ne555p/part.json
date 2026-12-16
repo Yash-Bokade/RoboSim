@@ -1,0 +1,111 @@
+{
+  "id": "ne555p",
+  "name": "NE555P",
+  "category": "Integrated circuits",
+  "source": "https://www.ti.com/lit/ds/symlink/ne555.pdf",
+  "notes": "Nominal package envelope, formed leads at seating plane. Ink is illustrative. Pin labels are abbreviated. Opposite rows are 7.62 mm apart.",
+  "pins": [
+    {
+      "id": "1",
+      "position": [
+        -3.81,
+        -3.81,
+        0
+      ],
+      "kind": "ground",
+      "label": "GND"
+    },
+    {
+      "id": "2",
+      "position": [
+        -1.27,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "TRIG"
+    },
+    {
+      "id": "3",
+      "position": [
+        1.27,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "OUT"
+    },
+    {
+      "id": "4",
+      "position": [
+        3.81,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "RESET"
+    },
+    {
+      "id": "5",
+      "position": [
+        3.81,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "CONT"
+    },
+    {
+      "id": "6",
+      "position": [
+        1.27,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "THRES"
+    },
+    {
+      "id": "7",
+      "position": [
+        -1.27,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "DISCH"
+    },
+    {
+      "id": "8",
+      "position": [
+        -3.81,
+        3.81,
+        0
+      ],
+      "kind": "power",
+      "label": "VCC"
+    }
+  ],
+  "mounts": [],
+  "package": "PDIP-8",
+  "function": "Timer",
+  "pitch": 2.54,
+  "rowSpacing": 7.62,
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -4.795,
+      -3.945,
+      -3.095
+    ],
+    [
+      4.795,
+      3.945,
+      3.492
+    ]
+  ],
+  "triangles": 5474,
+  "stage": "review"
+}

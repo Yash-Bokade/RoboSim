@@ -1,0 +1,311 @@
+{
+  "id": "atmega328p-pu",
+  "name": "ATmega328P-PU",
+  "category": "Integrated circuits",
+  "source": "https://www.microchip.com/en-us/product/atmega328p",
+  "notes": "Nominal package envelope, formed leads at seating plane. Ink is illustrative. Pin labels are abbreviated. Opposite rows are 7.62 mm apart.",
+  "pins": [
+    {
+      "id": "1",
+      "position": [
+        -16.51,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PC6/RESET"
+    },
+    {
+      "id": "2",
+      "position": [
+        -13.97,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PD0/RXD"
+    },
+    {
+      "id": "3",
+      "position": [
+        -11.43,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PD1/TXD"
+    },
+    {
+      "id": "4",
+      "position": [
+        -8.89,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PD2/INT0"
+    },
+    {
+      "id": "5",
+      "position": [
+        -6.35,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PD3/INT1"
+    },
+    {
+      "id": "6",
+      "position": [
+        -3.81,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PD4/T0"
+    },
+    {
+      "id": "7",
+      "position": [
+        -1.27,
+        -3.81,
+        0
+      ],
+      "kind": "power",
+      "label": "VCC"
+    },
+    {
+      "id": "8",
+      "position": [
+        1.27,
+        -3.81,
+        0
+      ],
+      "kind": "ground",
+      "label": "GND"
+    },
+    {
+      "id": "9",
+      "position": [
+        3.81,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PB6/XTAL1"
+    },
+    {
+      "id": "10",
+      "position": [
+        6.35,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PB7/XTAL2"
+    },
+    {
+      "id": "11",
+      "position": [
+        8.89,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PD5/T1"
+    },
+    {
+      "id": "12",
+      "position": [
+        11.43,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PD6/AIN0"
+    },
+    {
+      "id": "13",
+      "position": [
+        13.97,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PD7/AIN1"
+    },
+    {
+      "id": "14",
+      "position": [
+        16.51,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PB0/ICP1"
+    },
+    {
+      "id": "15",
+      "position": [
+        16.51,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PB1/OC1A"
+    },
+    {
+      "id": "16",
+      "position": [
+        13.97,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PB2/SS"
+    },
+    {
+      "id": "17",
+      "position": [
+        11.43,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PB3/MOSI"
+    },
+    {
+      "id": "18",
+      "position": [
+        8.89,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PB4/MISO"
+    },
+    {
+      "id": "19",
+      "position": [
+        6.35,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PB5/SCK"
+    },
+    {
+      "id": "20",
+      "position": [
+        3.81,
+        3.81,
+        0
+      ],
+      "kind": "power",
+      "label": "AVCC"
+    },
+    {
+      "id": "21",
+      "position": [
+        1.27,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "AREF"
+    },
+    {
+      "id": "22",
+      "position": [
+        -1.27,
+        3.81,
+        0
+      ],
+      "kind": "ground",
+      "label": "GND"
+    },
+    {
+      "id": "23",
+      "position": [
+        -3.81,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PC0/ADC0"
+    },
+    {
+      "id": "24",
+      "position": [
+        -6.35,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PC1/ADC1"
+    },
+    {
+      "id": "25",
+      "position": [
+        -8.89,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PC2/ADC2"
+    },
+    {
+      "id": "26",
+      "position": [
+        -11.43,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PC3/ADC3"
+    },
+    {
+      "id": "27",
+      "position": [
+        -13.97,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PC4/SDA"
+    },
+    {
+      "id": "28",
+      "position": [
+        -16.51,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "PC5/SCL"
+    }
+  ],
+  "mounts": [],
+  "package": "PDIP-28",
+  "function": "8-bit AVR MCU",
+  "pitch": 2.54,
+  "rowSpacing": 7.62,
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -17.335,
+      -3.945,
+      -3.095
+    ],
+    [
+      17.335,
+      3.945,
+      3.492
+    ]
+  ],
+  "triangles": 17043,
+  "stage": "review"
+}

@@ -1,0 +1,171 @@
+{
+  "id": "sn74hc00n",
+  "name": "SN74HC00N",
+  "category": "Integrated circuits",
+  "source": "https://www.ti.com/lit/ds/symlink/sn74hc00.pdf",
+  "notes": "Nominal package envelope, formed leads at seating plane. Ink is illustrative. Pin labels are abbreviated. Opposite rows are 7.62 mm apart.",
+  "pins": [
+    {
+      "id": "1",
+      "position": [
+        -7.62,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "1A"
+    },
+    {
+      "id": "2",
+      "position": [
+        -5.08,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "1B"
+    },
+    {
+      "id": "3",
+      "position": [
+        -2.54,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "1Y"
+    },
+    {
+      "id": "4",
+      "position": [
+        0.0,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "2A"
+    },
+    {
+      "id": "5",
+      "position": [
+        2.54,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "2B"
+    },
+    {
+      "id": "6",
+      "position": [
+        5.08,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "2Y"
+    },
+    {
+      "id": "7",
+      "position": [
+        7.62,
+        -3.81,
+        0
+      ],
+      "kind": "ground",
+      "label": "GND"
+    },
+    {
+      "id": "8",
+      "position": [
+        7.62,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "3Y"
+    },
+    {
+      "id": "9",
+      "position": [
+        5.08,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "3A"
+    },
+    {
+      "id": "10",
+      "position": [
+        2.54,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "3B"
+    },
+    {
+      "id": "11",
+      "position": [
+        0.0,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "4Y"
+    },
+    {
+      "id": "12",
+      "position": [
+        -2.54,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "4A"
+    },
+    {
+      "id": "13",
+      "position": [
+        -5.08,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "4B"
+    },
+    {
+      "id": "14",
+      "position": [
+        -7.62,
+        3.81,
+        0
+      ],
+      "kind": "power",
+      "label": "VCC"
+    }
+  ],
+  "mounts": [],
+  "package": "PDIP-14",
+  "function": "Quad 2-input NAND",
+  "pitch": 2.54,
+  "rowSpacing": 7.62,
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -9.525,
+      -3.945,
+      -3.095
+    ],
+    [
+      9.525,
+      3.945,
+      3.492
+    ]
+  ],
+  "triangles": 8868,
+  "stage": "review"
+}
