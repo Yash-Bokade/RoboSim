@@ -16,6 +16,9 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { time, programInfo, type Project, type Player } from "./lab";
+import type { SignalFrame } from "./live";
+import { append, emptyTrace, serialValue } from "./circuits/traces";
+import { voltageLabel } from "./circuits/MeterControls";
 export type Log = [string, string, "ok" | "error" | "info" | "warn"];
 export function Grip({
   change,
@@ -55,27 +58,39 @@ export function Grip({
   );
 }
 export function Chart({
-  count,
-  reward = false,
+  values,
+  times,
   wave = false,
 }: {
-  count: number;
-  reward?: boolean;
+  values: number[];
+  times?: number[];
   wave?: boolean;
 }) {
+  if (!values.length) return <div className="chart" />;
+  const low = Math.min(0, ...values),
+    high = Math.max(0, ...values);
+  const duration = times ? times.at(-1)! - times[0] : values.length - 1;
   return (
     <div className="chart">
-      <svg viewBox="0 0 600 84" preserveAspectRatio="none">
-        <path d="M0 15H600M0 42H600M0 69H600" stroke="#393d53" />
+      <svg
+        viewBox="0 0 600 84"
+        preserveAspectRatio="none"
+        aria-label={"Signal range " + low + " to " + high}
+      >
+        <path d="M0 8H600M0 42H600M0 76H600" stroke="#393d53" />
         <polyline
           stroke={wave ? "#78deb7" : "#b299ff"}
           strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
           fill="none"
-          points={Array.from(
-            { length: 301 },
-            (_, i) =>
-              `${i * 2},${reward ? 72 - (1 - Math.exp(-(i + count) / 138)) * 63 + Math.sin(i * 0.3) * 3 + Math.cos(i) * 1.8 : wave ? 42 + 28 * Math.sign(Math.sin((i + count) * 0.076)) : 44 + Math.sin((i + count) * 0.078) * 22 + Math.cos(i * 0.33) * 5}`,
-          ).join(" ")}
+          points={values
+            .map((v, i) => {
+              const age = times ? times[i] - times[0] : i;
+              return (
+                (600 * age) / (duration || 1) + "," + (76 - (68 * (v - low)) / (high - low || 1))
+              );
+            })
+            .join(" ")}
         />
       </svg>
     </div>
@@ -92,6 +107,9 @@ const tabs = [
 const tabIcons = [Terminal, Radio, ChartSpline, AudioWaveform, TriangleAlert, ScrollText];
 export default function ConsolePanel({
   doc,
+  frame,
+  serial,
+  clearSerial,
   logs,
   clear,
   player,
@@ -101,6 +119,9 @@ export default function ConsolePanel({
   children,
 }: {
   doc: Project;
+  frame: SignalFrame;
+  serial: Log[];
+  clearSerial: () => void;
   logs: Log[];
   clear: () => void;
   player: Player;
@@ -114,32 +135,69 @@ export default function ConsolePanel({
     [closed, setClosed] = useState(() => innerHeight < 840 || innerWidth < 1150),
     [tab, setTab] = useState(0),
     [input, setInput] = useState(""),
-    [samples, setSamples] = useState(0);
-  const panel = useRef<HTMLDivElement>(null),
-    info = programInfo(doc),
-    running = player !== "ready";
+    [channel, setChannel] = useState(""),
+    [trace, setTrace] = useState(() => emptyTrace("")),
+    [events, setEvents] = useState<Log[]>([]);
+  const panel = useRef<HTMLDivElement>(null);
+  const pins = Object.keys(frame.voltage);
+  const probe = pins.includes(channel)
+    ? channel
+    : (pins.find((p) => p.endsWith(".D13")) ?? pins[0] ?? "");
+  const value = probe && !frame.floating?.includes(probe) ? frame.voltage[probe] : undefined;
   useEffect(() => {
     if (code && player === "running") setClosed(false);
   }, [code, player]);
+  useEffect(() => {
+    setTrace((t) => append(t, probe, value, seconds));
+  }, [probe, value, seconds]);
+  const error = programInfo(doc).error;
+  const alerts = [...frame.issues];
+  if (error) alerts.unshift(error);
+  for (const [, message, level] of logs)
+    if (level === "error" && !alerts.includes(message)) alerts.push(message);
+  const currentIssues = frame.issues.join("\n");
+  const last = useRef("");
+  useEffect(() => {
+    const entry = player + " " + currentIssues;
+    if (last.current === entry) return;
+    last.current = entry;
+    const detail = currentIssues ? " · " + currentIssues.replaceAll("\n", " · ") : "";
+    const row: Log = [
+      time(seconds),
+      "Simulation " + player + detail,
+      currentIssues ? "warn" : "info",
+    ];
+    setEvents((list) => [...list.slice(-149), row]);
+  }, [player, currentIssues]);
   const msgs: Log[] =
     tab === 4
-      ? info.error
-        ? [[time(seconds), info.error, "error"]]
+      ? alerts.length
+        ? alerts.map((msg) => [
+            time(seconds),
+            msg,
+            msg.startsWith("Short") || msg === error ? "error" : "warn",
+          ])
         : [["", "No problems detected", "ok"]]
-      : tab === 1 || tab === 5
-        ? running
-          ? Array.from(
-              { length: Math.min(40, Math.max(0, Math.floor(seconds) - samples + 1)) },
-              (_, i) => [
-                time(Math.floor(seconds) - i),
-                tab === 1
-                  ? info.message
-                  : `[Prototype] Rover · ${((seconds - i) * 0.64).toFixed(1)} m traveled · ${Math.floor((seconds - i) / 12)} deliveries`,
-                "info",
-              ],
-            )
-          : [["", "Run the simulation to see sample output.", "info"]]
-        : logs;
+      : tab === 1
+        ? serial.length
+          ? serial
+          : [["", "Waiting for serial output. Run a program that prints a message.", "info"]]
+        : tab === 5
+          ? events
+          : logs;
+  const serialValues =
+    tab === 2
+      ? serial
+          .map(([, line]) => serialValue(line))
+          .filter((v): v is number => v !== undefined)
+          .slice(-300)
+      : [];
+  function clearTab() {
+    if (tab === 0) clear();
+    else if (tab === 1 || tab === 2) clearSerial();
+    else if (tab === 3) setTrace(emptyTrace(probe));
+    else if (tab === 5) setEvents([]);
+  }
   return (
     <>
       <div className="scene-container">{children}</div>
@@ -174,19 +232,14 @@ export default function ConsolePanel({
                 >
                   <Icon size={15} />
                   {t}
-                  {i === 4 && info.error && <span className="danger">1</span>}
+                  {i === 4 && !!alerts.length && <span className="danger">{alerts.length}</span>}
                 </button>
               );
             })}
           </div>
           <div className="console-btns">
             {!closed && (
-              <button
-                className="icon"
-                title="Clear output"
-                disabled={tab > 1 && tab !== 5}
-                onClick={() => (tab ? setSamples(Math.ceil(seconds) + 1) : clear())}
-              >
+              <button className="icon" title="Clear output" disabled={tab === 4} onClick={clearTab}>
                 <Trash2 />
               </button>
             )}
@@ -209,17 +262,43 @@ export default function ConsolePanel({
           (tab === 2 || tab === 3 ? (
             <>
               <div className="chart-label">
-                {tab === 2 ? "A0 · Distance (cm)" : "D13 · Voltage (V)"} ·{" "}
-                {running ? "Simulated" : "Sample trace"}
+                {tab === 2 ? (
+                  serialValues.length ? (
+                    "Serial · " + serialValues.length + " samples · Latest " + serialValues.at(-1)
+                  ) : (
+                    "Print a number on each line to plot serial data."
+                  )
+                ) : probe ? (
+                  <>
+                    <select
+                      aria-label="Oscilloscope pin"
+                      value={probe}
+                      onChange={(e) => setChannel(e.target.value)}
+                    >
+                      {pins.map((pin) => (
+                        <option key={pin}>{pin}</option>
+                      ))}
+                    </select>
+                    {" · "}
+                    {voltageLabel(frame, probe)} ·{" "}
+                    {((trace.times.at(-1) ?? 0) - (trace.times[0] ?? 0)).toFixed(2)} s
+                  </>
+                ) : (
+                  "Add a component to start probing."
+                )}
               </div>
-              <Chart count={seconds * 20} wave={tab === 3} />
+              {tab === 2 ? (
+                <Chart values={serialValues} />
+              ) : (
+                <Chart values={trace.values} times={trace.times} wave />
+              )}
             </>
           ) : (
             <div
               className="logs scroll"
               role="log"
               ref={(el) => {
-                if (el && !tab) el.scrollTop = el.scrollHeight;
+                if (el && tab !== 4) el.scrollTop = el.scrollHeight;
               }}
             >
               {msgs.map(([stamp, msg, kind], i) => {
@@ -230,7 +309,7 @@ export default function ConsolePanel({
                   <div className={"log " + kind} key={i}>
                     <time>{stamp}</time>
                     <Ic size={14} />
-                    <span>{msg}</span>
+                    <span title={msg}>{msg}</span>
                   </div>
                 );
               })}
