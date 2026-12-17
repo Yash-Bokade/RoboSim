@@ -86,3 +86,9 @@ strong{display:block;margin-top:6px;font:13px var(--mono);color:#dbe0fb}
 }
 @media(max-width:390px){.angles button,.zoom button{padding:0 6px;font-size:12px}.zoom button{width:27px;font-size:17px}.angles svg{display:none}}
 #tip{max-width:95%;overflow-wrap:anywhere}#stage{overflow:hidden}
+#switcher{padding:8px 16px 12px}
+#switch{width:100%;border:1px solid #3a3d55;color:var(--accent)}
+#problem:not(:empty){font-size:12px;margin-top:8px;color:#fab387}
+nav .pager{display:flex;border-top:1px solid var(--edge);margin-top:12px;padding-top:8px}
+nav .pager button{justify-content:center}
+nav .pager button:before{display:none}

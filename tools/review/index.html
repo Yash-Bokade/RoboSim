@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob:">
 <title>RoboSim · Model review</title>
 <style>/* CSS */</style>
 </head>
@@ -18,17 +18,22 @@
 <aside id="sidebar">
   <div class="brand"><svg viewBox="0 0 32 32"><path d="M16 2 29 9v14l-13 7-13-7V9z"/><path d="m3 9 13 7 13-7M16 16v14M10 13v6m12-6v6"/><circle cx="16" cy="9" r="1"/></svg>RoboSim</div>
   <div class="library">
-    <div class="row"><h2>Components</h2><output id="count"></output></div>
+    <div class="row"><h2 id="section">Components</h2><output id="count"></output></div>
     <div class="search"><svg><use href="#search-icon"/></svg><input id="query" type="search" placeholder="Search parts" aria-label="Search parts" autocomplete="off"><kbd>/</kbd></div>
   </div>
   <nav id="catalog" aria-label="Models"></nav>
+  <div id="switcher" hidden>
+    <input hidden type="file" id="archive" accept=".zip">
+    <button id="switch"></button>
+    <div role="status" id="problem"></div>
+  </div>
   <div class="local"><i></i>Offline library</div>
 </aside>
 <button id="dismiss" aria-label="Close library"></button>
 <main>
   <header>
     <button id="menu" aria-label="Open library"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-    <div class="heading"><small>Model review</small><h1 id="title">RoboSim</h1></div>
+    <div class="heading"><small id="type">Model review</small><h1 id="title">RoboSim</h1></div>
     <button id="info" title="Model notes" aria-label="Model notes" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9V8"/></svg></button>
     <button id="pins" disabled aria-pressed="false"><svg><use href="#pin-icon"/></svg>Pins</button>
     <button id="download" aria-label="Export GLB" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Export GLB</span></button>

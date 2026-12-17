@@ -1,5 +1,6 @@
 """Validate candidate payloads against the input snapshot, then publish a portable ZIP."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -39,9 +40,34 @@ def bundle(source, target):
     print(f"Checked and packed {len(parts)} draft GLBs into {target}")
 
 
+def review_index(target):
+    """Index the known ZIP so the viewer can seek directly to one compressed GLB."""
+    index = []
+    with target.open("rb") as source, ZipFile(source) as archive:
+        for item in archive.infolist():
+            if not item.filename.endswith(".glb"):
+                continue
+            if item.compress_type != ZIP_DEFLATED:
+                raise ValueError(item.filename)
+            source.seek(item.header_offset+26)
+            name_size, extra_size = struct.unpack("<HH",source.read(4))
+            offset = source.tell()+name_size+extra_size
+            path = Path(item.filename)
+            index.append([path.stem,path.parent.name,offset,item.compress_size])
+        source.seek(0)
+        digest = hashlib.sha256()
+        for data in iter(lambda: source.read(1024*1024), b''):
+            digest.update(data)
+    info = dict(rows=index,sha256=digest.hexdigest(),size=target.stat().st_size)
+    target.with_suffix(".index.json").write_text(json.dumps(info,separators=(',',':'))+'\n')
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source",type=Path,default=Path('dist/packages'))
     parser.add_argument("--target",type=Path,default=Path('dist/robosim-drafts.zip'))
+    parser.add_argument("--index-only",action="store_true")
     args = parser.parse_args()
-    bundle(args.source,args.target)
+    if not args.index_only:
+        bundle(args.source,args.target)
+    review_index(args.target)
