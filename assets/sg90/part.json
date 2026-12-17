@@ -1,0 +1,113 @@
+{
+  "id": "sg90",
+  "name": "SG90 micro servo with twin-arm horn",
+  "category": "actuator",
+  "source": "https://towerpro.com.tw/product/sg90-7/",
+  "notes": "Nominal servo envelope 22.7 × 12.2 × 30.3 mm, 32.3 mm across ears. Horn geometry, 27.5 mm hole spacing and travel are representative. Cable is shortened for display. Z=0 is the ear seating plane.",
+  "pins": [
+    {
+      "id": "GND",
+      "position": [
+        16.7,
+        -16.34,
+        -14.46
+      ],
+      "kind": "ground",
+      "number": 1,
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "VCC",
+      "position": [
+        16.7,
+        -13.8,
+        -14.46
+      ],
+      "kind": "power",
+      "number": 2,
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "SIG",
+      "position": [
+        16.7,
+        -11.26,
+        -14.46
+      ],
+      "kind": "signal",
+      "number": 3,
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    }
+  ],
+  "mounts": [
+    {
+      "id": "left",
+      "position": [
+        -13.75,
+        0,
+        0
+      ],
+      "diameter": 2.2
+    },
+    {
+      "id": "right",
+      "position": [
+        13.75,
+        0,
+        0
+      ],
+      "diameter": 2.2
+    }
+  ],
+  "massG": 9,
+  "supplyV": 4.8,
+  "speedSecPer60Deg": 0.1,
+  "stallTorqueKgfCm": 1.8,
+  "joint": {
+    "type": "revolute",
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "pivot": [
+      5.25,
+      0,
+      13.3
+    ],
+    "travelDeg": [
+      -75,
+      75
+    ],
+    "node": "sg90-horn"
+  },
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -16.15,
+      -17.59,
+      -17.186
+    ],
+    [
+      38.4203,
+      6.1,
+      15.1455
+    ]
+  ],
+  "triangles": 17307,
+  "stage": "review"
+}

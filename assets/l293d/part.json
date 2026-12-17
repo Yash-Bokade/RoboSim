@@ -1,0 +1,191 @@
+{
+  "id": "l293d",
+  "name": "L293D",
+  "category": "Integrated circuits",
+  "source": "https://www.ti.com/lit/ds/symlink/l293.pdf",
+  "notes": "Nominal package envelope, formed leads at seating plane. Ink is illustrative. Pin labels are abbreviated. Opposite rows are 7.62 mm apart.",
+  "pins": [
+    {
+      "id": "1",
+      "position": [
+        -8.89,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "1,2EN"
+    },
+    {
+      "id": "2",
+      "position": [
+        -6.35,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "1A"
+    },
+    {
+      "id": "3",
+      "position": [
+        -3.81,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "1Y"
+    },
+    {
+      "id": "4",
+      "position": [
+        -1.27,
+        -3.81,
+        0
+      ],
+      "kind": "ground",
+      "label": "GND"
+    },
+    {
+      "id": "5",
+      "position": [
+        1.27,
+        -3.81,
+        0
+      ],
+      "kind": "ground",
+      "label": "GND"
+    },
+    {
+      "id": "6",
+      "position": [
+        3.81,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "2Y"
+    },
+    {
+      "id": "7",
+      "position": [
+        6.35,
+        -3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "2A"
+    },
+    {
+      "id": "8",
+      "position": [
+        8.89,
+        -3.81,
+        0
+      ],
+      "kind": "power",
+      "label": "VCC2"
+    },
+    {
+      "id": "9",
+      "position": [
+        8.89,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "3,4EN"
+    },
+    {
+      "id": "10",
+      "position": [
+        6.35,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "3A"
+    },
+    {
+      "id": "11",
+      "position": [
+        3.81,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "3Y"
+    },
+    {
+      "id": "12",
+      "position": [
+        1.27,
+        3.81,
+        0
+      ],
+      "kind": "ground",
+      "label": "GND"
+    },
+    {
+      "id": "13",
+      "position": [
+        -1.27,
+        3.81,
+        0
+      ],
+      "kind": "ground",
+      "label": "GND"
+    },
+    {
+      "id": "14",
+      "position": [
+        -3.81,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "4Y"
+    },
+    {
+      "id": "15",
+      "position": [
+        -6.35,
+        3.81,
+        0
+      ],
+      "kind": "signal",
+      "label": "4A"
+    },
+    {
+      "id": "16",
+      "position": [
+        -8.89,
+        3.81,
+        0
+      ],
+      "kind": "power",
+      "label": "VCC1"
+    }
+  ],
+  "mounts": [],
+  "package": "PDIP-16",
+  "function": "Dual H-bridge driver",
+  "pitch": 2.54,
+  "rowSpacing": 7.62,
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -9.65,
+      -3.945,
+      -3.095
+    ],
+    [
+      9.65,
+      3.945,
+      3.492
+    ]
+  ],
+  "triangles": 9982,
+  "stage": "review"
+}

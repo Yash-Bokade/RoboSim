@@ -1,0 +1,176 @@
+{
+  "id": "rplidar-a1",
+  "name": "RPLIDAR A1M8 R5",
+  "category": "sensor",
+  "source": "https://cdn-shop.adafruit.com/product-files/4010/4010_datasheet.pdf",
+  "notes": "SLAMTEC A1M8 rev 2.1, figures 2-1, 2-6 and 5-2. Dimensions reference the production frame with separate motor and serial headers. Z=0 is the lower mounting face. Bore diameters, belt, lens geometry, connectors and finish are representative. Scan origin is the rotation axis in the optical plane.",
+  "pins": [
+    {
+      "id": "CORE-TX",
+      "position": [
+        10.77,
+        -1.875,
+        -10.755
+      ],
+      "kind": "output",
+      "label": "TX",
+      "connector": "CORE"
+    },
+    {
+      "id": "CORE-RX",
+      "position": [
+        10.77,
+        -0.625,
+        -10.755
+      ],
+      "kind": "input",
+      "label": "RX",
+      "connector": "CORE"
+    },
+    {
+      "id": "CORE-VCC_5",
+      "position": [
+        10.77,
+        0.625,
+        -10.755
+      ],
+      "kind": "power",
+      "label": "VCC_5",
+      "connector": "CORE"
+    },
+    {
+      "id": "CORE-GND",
+      "position": [
+        10.77,
+        1.875,
+        -10.755
+      ],
+      "kind": "ground",
+      "label": "GND",
+      "connector": "CORE"
+    },
+    {
+      "id": "MOTOR-VMOTO",
+      "position": [
+        19.34,
+        -1.25,
+        -20.24
+      ],
+      "kind": "power",
+      "label": "VMOTO",
+      "connector": "MOTOR"
+    },
+    {
+      "id": "MOTOR-MOTOCTL",
+      "position": [
+        19.34,
+        0.0,
+        -20.24
+      ],
+      "kind": "input",
+      "label": "MOTOCTL",
+      "connector": "MOTOR"
+    },
+    {
+      "id": "MOTOR-GND",
+      "position": [
+        19.34,
+        1.25,
+        -20.24
+      ],
+      "kind": "ground",
+      "label": "GND",
+      "connector": "MOTOR"
+    }
+  ],
+  "mounts": [
+    {
+      "id": "H1",
+      "position": [
+        -41.23,
+        -28,
+        0
+      ],
+      "diameter": 2.9
+    },
+    {
+      "id": "H2",
+      "position": [
+        -41.23,
+        28,
+        0
+      ],
+      "diameter": 2.9
+    },
+    {
+      "id": "H3",
+      "position": [
+        28.77,
+        -20,
+        0
+      ],
+      "diameter": 2.9
+    },
+    {
+      "id": "H4",
+      "position": [
+        28.77,
+        20,
+        0
+      ],
+      "diameter": 2.9
+    }
+  ],
+  "sensor": {
+    "type": "lidar",
+    "axis": [
+      0,
+      -1,
+      0
+    ],
+    "origin": [
+      -13.23,
+      0,
+      21
+    ],
+    "rangeMm": [
+      150,
+      12000
+    ],
+    "sweepDeg": 360,
+    "scanHz": 5.5
+  },
+  "joint": {
+    "type": "continuous",
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "pivot": [
+      -13.23,
+      0,
+      21
+    ],
+    "node": "rplidar-rotor"
+  },
+  "interface": "UART 115200",
+  "supplyV": 5,
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -48.37,
+      -35.14,
+      -21.0
+    ],
+    [
+      48.37,
+      35.14,
+      30.0
+    ]
+  ],
+  "triangles": 24220,
+  "stage": "review"
+}

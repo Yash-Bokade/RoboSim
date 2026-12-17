@@ -1,0 +1,84 @@
+{
+  "id": "jumper-mm",
+  "name": "Male / Male jumper",
+  "category": "prototyping",
+  "source": "https://www.adafruit.com/product/1957",
+  "notes": "One ribbon lead, nominal end-to-end length in the default pose. Connector housings and crimp detail are approximate. Both ends face down.",
+  "pins": [
+    {
+      "id": "A",
+      "position": [
+        -34,
+        3,
+        0
+      ],
+      "kind": "terminal",
+      "group": "conductor",
+      "connector": "male",
+      "node": "A",
+      "insertion_mm": 6.0
+    },
+    {
+      "id": "B",
+      "position": [
+        34,
+        -3,
+        0
+      ],
+      "kind": "terminal",
+      "group": "conductor",
+      "connector": "male",
+      "node": "B",
+      "insertion_mm": 6.0
+    }
+  ],
+  "mounts": [],
+  "pitch_mm": 2.54,
+  "connectivity": "A and B share one conductor.",
+  "cable": {
+    "length_mm": 150,
+    "jacket_radius_mm": 0.71,
+    "material": "Jacket",
+    "color": "#ED314B",
+    "palette": {
+      "red": "#ED314B",
+      "blue": "#2983FF",
+      "amber": "#FFB220",
+      "green": "#13BE90",
+      "black": "#24283C",
+      "white": "#F8F8FB",
+      "purple": "#AC6FF4",
+      "pink": "#FC75B7",
+      "orange": "#FF662B",
+      "yellow": "#FFE452",
+      "cyan": "#19DCE5"
+    },
+    "bend_mm": 7,
+    "ends": [
+      "A",
+      "B"
+    ],
+    "node": "Insulation",
+    "segments": 48,
+    "ring_sides": 10,
+    "shell_mm": 12.0,
+    "male_pin_mm": 6.0
+  },
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -35.245,
+      -4.305,
+      0.0
+    ],
+    [
+      35.245,
+      8.03127,
+      55.77588
+    ]
+  ],
+  "triangles": 1928,
+  "stage": "review"
+}

@@ -1,0 +1,46 @@
+{
+  "id": "tt-wheel",
+  "name": "TT 63 mm spoked wheel with silicone tread",
+  "category": "mechanical",
+  "source": "https://www.adafruit.com/product/3766",
+  "notes": "63 × 29 mm envelope. Tread pattern and hub depth are approximated. The double-flat hub accepts the TT model with 0.05 mm radial clearance.",
+  "pins": [],
+  "mounts": [],
+  "massG": 38,
+  "diameterMm": 63,
+  "widthMm": 29,
+  "mountProfile": {
+    "type": "double-flat",
+    "mate": "tt-5.4x3.7",
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "depth": 11.5,
+    "diameter": 5.5,
+    "acrossFlats": 3.8
+  },
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -31.5,
+      -31.5,
+      0.0
+    ],
+    [
+      31.5,
+      31.5,
+      29.0
+    ]
+  ],
+  "triangles": 27428,
+  "stage": "review"
+}

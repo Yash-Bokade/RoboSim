@@ -1,0 +1,18 @@
+{
+  "input_sha256": "76cac4fd81d5113bec8757b700169a62be3afb5264d3f628ed81c3dbc1df2455",
+  "candidates": 5244,
+  "packages": 346,
+  "by_family": {
+    "DFN": 144,
+    "DIP": 578,
+    "MSOP": 165,
+    "QFN": 625,
+    "QFP": 460,
+    "SOIC": 1010,
+    "SOP": 182,
+    "SOT": 1352,
+    "SSOP": 193,
+    "TSOT": 141,
+    "TSSOP": 394
+  }
+}

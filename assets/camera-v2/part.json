@@ -1,0 +1,329 @@
+{
+  "id": "camera-v2",
+  "name": "Raspberry Pi Camera Module v2.1",
+  "category": "sensor",
+  "source": "https://datasheets.raspberrypi.com/camera/camera-module-2-mechanical-drawing.pdf",
+  "notes": "Board outline, bore centers and sensor position follow the v2.1 drawing. Lens stack height, copper, silkscreen, passives and cable-slot depth are illustrative. J1 uses the v2.1 schematic pin numbers. Check ribbon orientation against real hardware.",
+  "pins": [
+    {
+      "id": "1",
+      "position": [
+        -7,
+        -11.91,
+        -0.83
+      ],
+      "kind": "ground",
+      "label": "GND",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "2",
+      "position": [
+        -6,
+        -11.91,
+        -0.83
+      ],
+      "kind": "signal",
+      "label": "D0-",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "3",
+      "position": [
+        -5,
+        -11.91,
+        -0.83
+      ],
+      "kind": "signal",
+      "label": "D0+",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "4",
+      "position": [
+        -4,
+        -11.91,
+        -0.83
+      ],
+      "kind": "ground",
+      "label": "GND",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "5",
+      "position": [
+        -3,
+        -11.91,
+        -0.83
+      ],
+      "kind": "signal",
+      "label": "D1-",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "6",
+      "position": [
+        -2,
+        -11.91,
+        -0.83
+      ],
+      "kind": "signal",
+      "label": "D1+",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "7",
+      "position": [
+        -1,
+        -11.91,
+        -0.83
+      ],
+      "kind": "ground",
+      "label": "GND",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "8",
+      "position": [
+        0,
+        -11.91,
+        -0.83
+      ],
+      "kind": "signal",
+      "label": "CLK-",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "9",
+      "position": [
+        1,
+        -11.91,
+        -0.83
+      ],
+      "kind": "signal",
+      "label": "CLK+",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "10",
+      "position": [
+        2,
+        -11.91,
+        -0.83
+      ],
+      "kind": "ground",
+      "label": "GND",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "11",
+      "position": [
+        3,
+        -11.91,
+        -0.83
+      ],
+      "kind": "signal",
+      "label": "ENABLE",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "12",
+      "position": [
+        4,
+        -11.91,
+        -0.83
+      ],
+      "kind": "unused",
+      "label": "NC",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "13",
+      "position": [
+        5,
+        -11.91,
+        -0.83
+      ],
+      "kind": "signal",
+      "label": "SCL",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "14",
+      "position": [
+        6,
+        -11.91,
+        -0.83
+      ],
+      "kind": "signal",
+      "label": "SDA",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "15",
+      "position": [
+        7,
+        -11.91,
+        -0.83
+      ],
+      "kind": "power",
+      "label": "3V3",
+      "connector": "J1",
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "mounts": [
+    {
+      "id": "H1",
+      "position": [
+        -10.5,
+        9.931,
+        0
+      ],
+      "diameter": 2.2
+    },
+    {
+      "id": "H2",
+      "position": [
+        10.3,
+        9.931,
+        0
+      ],
+      "diameter": 2.2
+    },
+    {
+      "id": "H3",
+      "position": [
+        -10.5,
+        -2.569,
+        0
+      ],
+      "diameter": 2.2
+    },
+    {
+      "id": "H4",
+      "position": [
+        10.3,
+        -2.569,
+        0
+      ],
+      "diameter": 2.2
+    }
+  ],
+  "references": [
+    "https://datasheets.raspberrypi.com/camera/camera-module-2-schematics.pdf",
+    "https://www.raspberrypi.com/documentation/accessories/camera.html"
+  ],
+  "sensor": {
+    "type": "IMX219",
+    "resolution": [
+      3280,
+      2464
+    ],
+    "origin": [
+      0,
+      2.981,
+      6.5
+    ],
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "horizontalFovDeg": 62.2,
+    "verticalFovDeg": 48.8
+  },
+  "interface": "MIPI CSI-2, two lanes",
+  "supplyV": 3.3,
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -12.5,
+      -11.931,
+      -1.98
+    ],
+    [
+      12.5,
+      11.931,
+      6.53
+    ]
+  ],
+  "triangles": 33558,
+  "stage": "review"
+}

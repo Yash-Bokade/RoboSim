@@ -1,0 +1,54 @@
+{
+  "id": "led-5mm-red",
+  "name": "5 mm diffused red LED",
+  "category": "LEDs",
+  "source": "https://www.kingbrightusa.com/images/catalog/spec/WP7113ID.pdf",
+  "notes": "Pin 1 on flat side. Shortened leads. Lens transparency and die structure are illustrative.",
+  "pins": [
+    {
+      "id": "K",
+      "position": [
+        -1.27,
+        0,
+        0
+      ],
+      "kind": "cathode",
+      "number": 1
+    },
+    {
+      "id": "A",
+      "position": [
+        1.27,
+        0,
+        0
+      ],
+      "kind": "anode",
+      "number": 2
+    }
+  ],
+  "mounts": [],
+  "manufacturer": "Kingbright",
+  "mpn": "WP7113ID",
+  "pitchMm": 2.54,
+  "lensMaterial": "Epoxy lens",
+  "emitterMaterials": {
+    "Red die": "#ff273c"
+  },
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -2.5,
+      -2.95,
+      -6.0
+    ],
+    [
+      2.95,
+      2.95,
+      9.29945
+    ]
+  ],
+  "triangles": 3880,
+  "stage": "review"
+}

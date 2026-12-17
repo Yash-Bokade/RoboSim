@@ -1,0 +1,6 @@
+{
+  "name": "robosim-glb-checks",
+  "private": true,
+  "scripts": { "test": "node validate.mjs" },
+  "dependencies": { "gltf-validator": "2.0.0-dev.3.10" }
+}
