@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type PointerEvent as Pointer } from 
 import {
   Check,
   GripHorizontal,
+  Grid2X2,
   Minus,
   Plus,
   Scan,
@@ -14,7 +15,7 @@ import {
   catalog,
   colors,
   desc,
-  invalid,
+  component,
   partImage,
   type Item,
   type Link,
@@ -22,6 +23,9 @@ import {
   type Project,
 } from "./lab";
 import "./wire.css";
+import type { SignalFrame } from "./live";
+import { Breadboard } from "./circuits/Breadboard";
+import { voltageLabel } from "./circuits/MeterControls";
 
 type Node = Point & { item: Item; width: number; height: number; ports: Port[] };
 type Port = Point & { name: string; side: number; alias?: boolean; top?: number; bottom?: number };
@@ -56,10 +60,19 @@ const byKind = (kind: string) => {
   if (pins.length <= 4) return [pins, []];
   return [pins.slice(0, Math.ceil(pins.length / 2)), pins.slice(Math.ceil(pins.length / 2))];
 };
-function nodeFor(item: Item): Node {
+function nodeFor(item: Item, extra: string[] = []): Node {
   const sides = byKind(item.kind),
-    big = item.kind === "uno",
-    both = sides.every((s) => s.length),
+    big = item.kind === "uno";
+  if (item.kind === "bread") {
+    for (const pin of extra) {
+      if (pin.startsWith(item.id + ".")) {
+        const name = pin.split(".")[1];
+        if (!sides.some((side) => side.includes(name)))
+          sides[+(sides[0].length > sides[1].length)].push(name);
+      }
+    }
+  }
+  const both = sides.every((s) => s.length),
     width = big ? 260 : both ? 215 : 187;
   const count = Math.max(...sides.map((s) => s.length)),
     pitch = big ? 30 : 24,
@@ -75,8 +88,10 @@ function nodeFor(item: Item): Node {
   );
   return { item, width, height, ports, ...(item.schematic || places[item.id] || origin) };
 }
-function layout(items: Item[]) {
-  const nodes = items.filter((i) => i.id !== "wire" && catalog[i.kind].pins.length).map(nodeFor);
+function layout(items: Item[], extra: string[]) {
+  const nodes = items
+    .filter((i) => i.id !== "wire" && catalog[i.kind].pins.length)
+    .map((i) => nodeFor(i, extra));
   const placed = nodes.filter((n) => places[n.item.id] || n.item.schematic);
   for (const node of nodes) {
     if (places[node.item.id] || node.item.schematic) continue;
@@ -147,6 +162,7 @@ function route(a: Port, b: Port, bend?: Point) {
 }
 interface Props {
   doc: Project;
+  frame: SignalFrame;
   selected: string;
   select: (id: string) => void;
   remove: () => void;
@@ -157,6 +173,7 @@ interface Props {
 }
 export default function Wire({
   doc,
+  frame,
   selected,
   select,
   remove,
@@ -165,6 +182,7 @@ export default function Wire({
   start,
   setStart,
 }: Props) {
+  const [picker, showPicker] = useState(false);
   const [color, paint] = useState(colors[0]),
     [error, report] = useState(""),
     [index, choose] = useState(-1);
@@ -175,7 +193,10 @@ export default function Wire({
     [bend, setBend] = useState<Point | undefined>();
   const host = useRef<HTMLDivElement>(null),
     grip = useRef<Grip | null>(null);
-  const nodes = layout(doc.items).map((n) => (moving?.item.id === n.item.id ? moving : n)),
+  const boards = doc.items.filter((i) => i.kind === "bread");
+  const nodes = layout(doc.items, [start, ...doc.links.flatMap((l) => [l.from, l.to])]).map((n) =>
+      moving?.item.id === n.item.id ? moving : n,
+    ),
     ports = endpoints(nodes);
   const find = (name: string, toward?: Point) => {
     const options = ports.get(name);
@@ -376,8 +397,9 @@ export default function Wire({
     setBend(undefined);
     aim("");
   }
+  const faultLinks = new Set(frame.faultLinks);
   const active = paths[index],
-    bad = doc.links.findIndex(invalid);
+    bad = Math.max(-1, ...faultLinks);
   const startPin =
     grip.current?.kind === "pin" ? grip.current.port : find(start, cursor || undefined);
   const endPin = find(target, startPin);
@@ -386,10 +408,15 @@ export default function Wire({
     <div
       className="wire-area"
       onKeyDown={(e) => {
+        if (e.key === "Escape" && picker) {
+          showPicker(false);
+          return;
+        }
         if (e.key === "Escape") {
           clear();
           choose(-1);
         }
+        if (picker) return;
         if (e.key === "Delete" || e.key === "Backspace") {
           e.preventDefault();
           unlink();
@@ -419,6 +446,17 @@ export default function Wire({
           ))}
         </div>
         <div className="spacer" />
+        {!!boards.length && (
+          <button
+            className="icon"
+            title="Breadboard · 400 contacts"
+            aria-label="Breadboard contacts"
+            aria-expanded={picker}
+            onClick={() => showPicker(!picker)}
+          >
+            <Grid2X2 />
+          </button>
+        )}
         {active && (
           <button
             className="icon"
@@ -450,6 +488,19 @@ export default function Wire({
           <Scan />
         </button>
       </div>
+      {picker && !!boards.length && (
+        <Breadboard
+          boards={boards}
+          links={doc.links}
+          frame={frame}
+          first={selected}
+          close={() => showPicker(false)}
+          pick={(pin) => {
+            connect(start, pin);
+            showPicker(false);
+          }}
+        />
+      )}
       <div
         className="wire-surface"
         ref={host}
@@ -464,8 +515,16 @@ export default function Wire({
           e.preventDefault();
           const kind = e.dataTransfer.getData("text/plain"),
             p = world(e);
-          if (!Object.hasOwn(catalog, kind)) return;
-          const n = nodeFor({ id: "", kind, pos: [0, 0, 0], rot: [0, 0, 0], scale: 1, name: "" });
+          const part = component(kind);
+          if (!part || !Object.hasOwn(catalog, part.kind)) return;
+          const n = nodeFor({
+            id: "",
+            kind: part.kind,
+            pos: [0, 0, 0],
+            rot: [0, 0, 0],
+            scale: 1,
+            name: "",
+          });
           addPart(kind, { x: Math.round(p.x - n.width / 2), y: Math.round(p.y - n.height / 2) });
         }}
         onWheel={(e) => zoom(Math.exp(-e.deltaY * 0.0014), local(e))}
@@ -488,8 +547,8 @@ export default function Wire({
                     <path
                       className="lead"
                       d={p.d}
-                      stroke={invalid(p.link) ? "#ff4658" : p.link.color}
-                      strokeDasharray={invalid(p.link) ? "6 4" : undefined}
+                      stroke={faultLinks.has(i) ? "#ff4658" : p.link.color}
+                      strokeDasharray={faultLinks.has(i) ? "6 4" : undefined}
                     />
                     <path
                       className="lead-hit"
@@ -509,7 +568,8 @@ export default function Wire({
                       onDoubleClick={() => changeWire(i, { bend: undefined })}
                     >
                       <title>
-                        {desc(doc, p.link.from)} → {desc(doc, p.link.to)}
+                        {desc(doc, p.link.from)} → {desc(doc, p.link.to)} ·{" "}
+                        {voltageLabel(frame, p.link.from)}
                       </title>
                     </path>
                   </g>
@@ -558,7 +618,22 @@ export default function Wire({
                       : "")
                 }
               >
-                <img src={partImage(n.item.kind)} draggable={false} alt="" />
+                <img
+                  src={partImage(n.item.kind)}
+                  draggable={false}
+                  alt=""
+                  style={
+                    n.item.kind === "led"
+                      ? {
+                          filter: "brightness(" + (0.55 + (frame.leds[n.item.id] || 0) * 1.4) + ")",
+                        }
+                      : undefined
+                  }
+                />
+                {n.item.kind === "led" && (
+                  <small>{Math.round((frame.leds[n.item.id] || 0) * 100)}%</small>
+                )}
+                {n.item.kind === "switch" && <small>{n.item.closed ? "Closed" : "Open"}</small>}
               </div>
               {n.ports.map((p) => {
                 const name = p.name.split(".")[1],
@@ -573,7 +648,7 @@ export default function Wire({
                     }
                     data-pin={p.name}
                     aria-label={`${n.item.name} ${name}${p.alias ? " (right)" : ""}`}
-                    title={`${n.item.name} · ${name}`}
+                    title={`${n.item.name} · ${name} · ${voltageLabel(frame, p.name)}`}
                     style={{ top: p.y }}
                     onPointerDown={(e) =>
                       begin(e, {
@@ -588,7 +663,7 @@ export default function Wire({
                     }}
                   >
                     <i style={{ background: wired?.color }} />
-                    {name}
+                    {name.replace("north", "N").replace("south", "S").replace(":", "")}
                   </button>
                 );
               })}
@@ -651,14 +726,18 @@ export default function Wire({
             }}
           >
             <TriangleAlert size={14} />
-            {error || "Electrical conflict · Select wire to fix polarity"}
+            {error || "Short circuit · Select the affected wire"}
           </button>
         ) : start ? (
-          `${desc(doc, start)} → Choose another pin · Esc to cancel`
+          `${desc(doc, start)} · ${voltageLabel(frame, start)} → Choose another pin · Esc to cancel`
         ) : active ? (
-          `${desc(doc, active.link.from)} → ${desc(doc, active.link.to)} · Drag ends to reconnect`
+          `${desc(doc, active.link.from)} → ${desc(doc, active.link.to)} · ${voltageLabel(frame, active.link.from)}`
         ) : selection?.item.kind === "led" ? (
-          "Connect D13 to Anode and GND to Cathode. Virtual 220 Ω resistor included."
+          `LED · ${((frame.current?.[selection.item.id] || 0) * 1000).toFixed(2)} mA · ${selection.item.seriesResistance ? selection.item.seriesResistance + " Ω in series" : "Use a series resistor"}`
+        ) : selection?.item.kind === "bread" ? (
+          <button className="link" onClick={() => showPicker(true)}>
+            Choose from 400 breadboard contacts
+          </button>
         ) : (
           "Drag parts to move · Connect any two pins · Drag wires to bend · Drag empty space to pan"
         )}

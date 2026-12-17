@@ -3,19 +3,58 @@ import { catalog, initialLinks, initialItems, type Project } from "./lab";
 import { tube, type V3 } from "./models";
 
 // Pin locations are in each model's own frame, before the student's transform.
-function pinPoint(kind: string, pin: string): V3 {
+export function pinPoint(kind: string, pin: string): V3 {
   const order = catalog[kind].pins.indexOf(pin);
   switch (kind) {
     case "uno":
       return [order < 14 ? -0.99 : 1.02, 0.32, 1.01 - (order % 14) * 0.141];
     case "led":
       return [pin === "Anode" ? -0.068 : 0.068, 0.089, 0];
-    case "bread":
+    case "bread": {
+      // The artwork uses 30 positions per bank. Rail contacts skip every sixth one.
+      const rail = /^(north|south)([+-]):(\d+)$/.exec(pin);
+      let row: number, column: number, sign: number;
+      if (rail || pin === "+" || pin === "-") {
+        sign = rail?.[1] === "south" ? 1 : -1;
+        row = (rail?.[2] ?? pin) === "+" ? 6 : 5;
+        column = rail ? Number(rail[3]) - 1 : 0;
+        column += Math.floor(column / 5);
+      } else {
+        const index = pin.toUpperCase().charCodeAt(0) - 65;
+        sign = index < 5 ? -1 : 1;
+        row = index < 5 ? 4 - index : index - 5;
+        column = Number(pin.slice(1)) - 1;
+      }
+      const unit = 1.595 / 768;
       return [
-        order < 2 ? -0.71 + 0.14 * order : order < 6 ? -0.122 : 0.122,
+        sign * (42 + row * 43 + (row > 4 ? 26 : 0)) * unit,
         0.34,
-        0.9 - ((order - 2) % 4) * 0.114,
+        (57 + column * 54) * unit - 3.51 / 2,
       ];
+    }
+    case "driver": {
+      const left = ["VM", "VCC", "GND", "AO1", "AO2", "BO2", "BO1"].indexOf(pin);
+      const right = ["PWMA", "AIN2", "AIN1", "STBY", "BIN1", "BIN2", "PWMB"].indexOf(pin);
+      return [left >= 0 ? -0.355 : 0.355, 0.035, (Math.max(left, right) - 3.5) * 0.1016];
+    }
+    case "battery":
+      return [order ? -0.348 : 0.348, 0, order ? -1.07 : 1.19];
+    case "capacitor":
+      return [order ? 0.07 : -0.07, -0.18, 0];
+    case "ic":
+      return [order < 4 ? -0.304 : 0.304, 0.08, (order < 4 ? 1.5 - order : order - 5.5) * 0.328];
+    case "switch":
+      return [order ? 0.5 : -0.5, 0, 0.328];
+    case "wire":
+      return [order ? 1.62 : 0, 0, 0];
+    case "servo":
+      return [1.93, 0, 0.875 + [1, 0, 2][order] * 0.114];
+    case "motor":
+      return [-1.68, 0, order ? -0.21 : 0.21];
+    case "camera":
+      return [(order - 1.5) * 0.12, 0.15, -0.05];
+    case "lidar":
+      return [(order - 1.5) * 0.12, 0.09, 0.72];
     case "sonar":
       return [(order - 1.5) * 0.148, -0.436, -0.08];
     case "resistor":
