@@ -4,12 +4,18 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const $ = id => document.getElementById(id);
-const models = JSON.parse($('models').textContent);
+const {models:kit,drafts} = JSON.parse($('models').textContent);
+let models = kit;
+let archive;
+let results = [];
+const pageSize = 100;
+let currentPage = 0;
+
 const groups = {
   microcontrollers: 'Controllers', microcontroller: 'Controllers',
   prototyping: 'Prototyping', LEDs: 'Electronics', Resistors: 'Electronics',
   Capacitors: 'Electronics', Switches: 'Electronics', 'Voltage regulators': 'Electronics',
-  actuator: 'Robotics', mechanical: 'Robotics', sensor: 'Robotics',
+  actuator: 'Robotics', mechanical: 'Robotics', sensor: 'Robotics', 'motor-drivers': 'Robotics',
 };
 const group = model => groups[model.category] || model.category;
 const order = [...new Set([...Object.values(groups), 'Integrated circuits', 'Assemblies', ...models.map(group)])];
@@ -173,6 +179,62 @@ function notes(open) {
   $('info').setAttribute('aria-expanded', open);
 }
 
+async function readModel(model) {
+  const chunk = model.zip
+    ? archive.slice(model.zip[0], model.zip[0]+model.zip[1])
+    : new Blob([Uint8Array.from(atob(model.glb), ch => ch.charCodeAt(0))]);
+  const stream = chunk.stream().pipeThrough(new DecompressionStream(model.zip ? 'deflate-raw' : 'gzip'));
+  const bytes = await new Response(stream).arrayBuffer();
+  if (model.zip) {
+    const size = new DataView(bytes).getUint32(12,true);
+    const doc = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,size)));
+    const {extras,name} = doc.nodes[0];
+    if (name !== model.name || extras.stage !== 'draft') throw Error('Unexpected archive entry');
+    model.pins = extras.pins;
+    model.source = extras.source;
+    model.notes = extras.package + '. Height and leads are estimates. Check the datasheet before use.';
+    model.attribution = doc.asset.copyright;
+  }
+  return bytes;
+}
+
+function showLibrary() {
+  const useDrafts = models === kit;
+  models = useDrafts ? drafts.rows.map(([name,family,start,count])=>({
+    id:name, name, category:family, zip:[start,count], pins:[]
+  })).sort((a,b)=>a.category.localeCompare(b.category) || a.name.localeCompare(b.name)) : kit;
+  $('section').textContent = useDrafts ? 'Package drafts' : 'Components';
+  $('switch').textContent = useDrafts ? 'Back to starter kit' : 'Browse package drafts';
+  $('query').value = '';
+  list();
+  select(useDrafts ? models[0] : kit.find(m=>m.id==='uno-r3') || kit[0]);
+}
+
+if (drafts?.rows.length) {
+  $('switcher').hidden = false;
+  $('switch').textContent = 'Load draft ZIP';
+  $('switch').onclick = () => archive ? showLibrary() : $('archive').click();
+  $('archive').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = '';
+    $('switch').disabled = true;
+    $('problem').textContent = 'Checking archive…';
+    try {
+      // Only accept the exact local archive shipped alongside this viewer.
+      if (file.size !== drafts.size) throw Error('Incorrect file size');
+      const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const hash = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
+      if (hash !== drafts.sha256) throw Error('Unknown archive');
+      archive = file;
+      $('problem').textContent = '';
+      showLibrary();
+    } catch {
+      $('problem').textContent = 'Choose robosim-drafts.zip from the same release.';
+    } finally { $('switch').disabled = false; }
+  };
+}
+
 let generation = 0;
 async function select(model) {
   const current = ++generation;
@@ -180,9 +242,10 @@ async function select(model) {
   document.body.classList.remove('open');
   notes(false);
   $('title').textContent = model.name;
+  $('type').textContent = model.zip ? model.category+' · Unverified draft' : 'Model review';
   $('number').textContent = (models.indexOf(model)+1)+' / '+models.length;
   $('note').textContent = [model.notes, model.attribution, model.license].filter(Boolean).join(' ');
-  $('source').textContent = model.source;
+  $('source').textContent = model.source || '';
   $('total').textContent = model.pins.length || '—';
   $('dims').textContent = $('faces').textContent = '—';
   $('download').disabled = $('pins').disabled = true;
@@ -200,10 +263,13 @@ async function select(model) {
   }
   setStatus('Loading geometry…');
   try {
-    const compressed = Uint8Array.from(atob(model.glb), ch => ch.charCodeAt(0));
-    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const bytes = await new Response(stream).arrayBuffer();
+    const bytes = await readModel(model);
     if (current !== generation) return;
+    if (model.zip) {
+      $('total').textContent = model.pins.length;
+      $('source').textContent = model.source;
+      $('note').textContent = model.notes + ' ' + model.attribution;
+    }
     source = bytes;
     $('download').disabled = false;
     if (!renderer) {
@@ -232,13 +298,16 @@ async function select(model) {
   }
 }
 
-function list() {
+function list(page=0) {
+  currentPage = page;
   const words = $('query').value.toLowerCase().trim().split(/\s+/);
-  const matches = models.filter(m => {
+  results = models.filter(m => {
     const index = [m.name,m.id,m.mpn,m.category,group(m),m.manufacturer,m.function,m.processor].join(' ').toLowerCase();
     return words.every(word => index.includes(word));
   });
-  $('count').textContent = matches.length;
+  $('count').textContent = results.length;
+  const matches = results.slice(page*pageSize,(page+1)*pageSize);
+  $('catalog').scrollTop = 0;
   $('catalog').replaceChildren();
   let heading;
   for (const m of matches) {
@@ -255,6 +324,18 @@ function list() {
     button.onclick = () => select(m);
     $('catalog').append(button);
   }
+  if (results.length > pageSize) {
+    const bar = document.createElement('div');
+    bar.className = 'pager';
+    for (const [text,offset] of [['Previous',-1],['Next',1]]) {
+      const btn = document.createElement('button');
+      btn.textContent = text;
+      btn.disabled = page+offset<0 || (page+offset)*pageSize>=results.length;
+      btn.onclick = () => list(page+offset);
+      bar.append(btn);
+    }
+    $('catalog').append(bar);
+  }
   if (!matches.length) {
     const p = document.createElement('p');
     p.textContent = 'No matching models';
@@ -263,10 +344,12 @@ function list() {
 }
 
 function step(by) {
-  const index = (models.indexOf(selected)+by+models.length)%models.length;
-  $('query').value = '';
-  list();
-  select(models[index]);
+  if (!results.length) return;
+  const i = results.indexOf(selected);
+  const index = i<0 ? 0 : (i+by+results.length)%results.length;
+  const page = Math.floor(index/pageSize);
+  if (page !== currentPage) list(page);
+  select(results[index]);
 }
 function zoom(factor) {
   if (!controls || !object) return;
@@ -277,7 +360,7 @@ function zoom(factor) {
 $('prev').onclick = () => step(-1);
 $('next').onclick = () => step(1);
 $('info').onclick = () => notes($('notes').hidden);
-$('query').oninput = list;
+$('query').oninput = () => list();
 $('menu').onclick = () => document.body.classList.add('open');
 $('dismiss').onclick = () => document.body.classList.remove('open');
 $('in').onclick = () => zoom(1.3);

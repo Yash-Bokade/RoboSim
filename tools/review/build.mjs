@@ -8,6 +8,11 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const input = resolve(process.argv[2] || join(here, '../../assets'));
 const output = resolve(process.argv[3] || join(here, '../../dist/model-review.html'));
 const models = [];
+const index = resolve(here, '../../dist/robosim-drafts.index.json');
+const drafts = await readFile(index,'utf8').then(JSON.parse).catch(error => {
+  if (error.code !== 'ENOENT') throw error;
+  return null;
+});
 for (const entry of (await readdir(input, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
   if (!entry.isDirectory()) continue;
   const folder = join(input, entry.name);
@@ -50,7 +55,7 @@ const [readCSS, notices] = await Promise.all([read('review.css'), read('THIRD-PA
 const html = (await read('index.html'))
   .replace('/* CSS */', () => readCSS)
   .replace('<!-- NOTICES -->', () => '<!--\n' + notices + '\n-->')
-  .replace('/* MODELS */', () => JSON.stringify(models).replaceAll('<', '\\u003c'))
+  .replace('/* MODELS */', () => JSON.stringify({models,drafts}).replaceAll('<', '\\u003c'))
   .replace('/* JS */', () => bundle.outputFiles[0].text);
 await mkdir(resolve(output, '..'), { recursive: true });
 await writeFile(output, html);
