@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:">
+<title>RoboSim · Model review</title>
+<style>/* CSS */</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="box-icon" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12l9-5M3 7l9 5m-4.5-7.5 9 5"/></symbol>
+  <symbol id="pin-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+  <symbol id="frame-icon" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</svg>
+<aside id="sidebar">
+  <div class="brand"><svg viewBox="0 0 32 32"><path d="M16 2 29 9v14l-13 7-13-7V9z"/><path d="m3 9 13 7 13-7M16 16v14M10 13v6m12-6v6"/><circle cx="16" cy="9" r="1"/></svg>RoboSim</div>
+  <div class="library">
+    <div class="row"><h2>Components</h2><output id="count"></output></div>
+    <div class="search"><svg><use href="#search-icon"/></svg><input id="query" type="search" placeholder="Search parts" aria-label="Search parts" autocomplete="off"><kbd>/</kbd></div>
+  </div>
+  <nav id="catalog" aria-label="Models"></nav>
+  <div class="local"><i></i>Offline library</div>
+</aside>
+<button id="dismiss" aria-label="Close library"></button>
+<main>
+  <header>
+    <button id="menu" aria-label="Open library"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <div class="heading"><small>Model review</small><h1 id="title">RoboSim</h1></div>
+    <button id="info" title="Model notes" aria-label="Model notes" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9V8"/></svg></button>
+    <button id="pins" disabled aria-pressed="false"><svg><use href="#pin-icon"/></svg>Pins</button>
+    <button id="download" aria-label="Export GLB" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Export GLB</span></button>
+  </header>
+  <section id="stage" aria-label="Interactive 3D model">
+    <div id="view"><canvas id="gl"></canvas><canvas id="overlay"></canvas>
+      <div id="tip" hidden></div><div id="message" role="status">Preparing viewer…</div>
+    </div>
+    <div id="notes" hidden><h2>Model notes</h2><p id="note"></p><small>Reference</small><div id="source"></div></div>
+    <div class="tool zoom">
+      <button id="in" aria-label="Zoom in">+</button>
+      <button id="out" aria-label="Zoom out">−</button>
+      <button id="fit" aria-label="Reset view" title="Reset view (F)"><svg><use href="#frame-icon"/></svg></button>
+    </div>
+    <div class="tool angles" aria-label="Camera views">
+      <button data-angle="iso"><svg><use href="#box-icon"/></svg>3D</button>
+      <button data-angle="top">Top</button>
+      <button data-angle="front">Front</button>
+      <button data-angle="bottom">Bottom</button>
+    </div>
+    <span class="hint">Drag to orbit <b>·</b> Scroll to zoom <b>·</b> Shift + drag to pan</span>
+  </section>
+  <footer>
+    <div><small>Dimensions</small><strong id="dims">—</strong></div>
+    <div><small>Pins</small><strong id="total">—</strong></div>
+    <div class="faces"><small>Triangles</small><strong id="faces">—</strong></div>
+    <div class="step">
+      <button id="prev" aria-label="Previous part"><svg><use href="#chevron"/></svg></button>
+      <span id="number"></span>
+      <button id="next" aria-label="Next part"><svg><use href="#chevron"/></svg></button>
+    </div>
+  </footer>
+</main>
+<!-- NOTICES -->
+<script id="models" type="application/json">/* MODELS */</script>
+<script>/* JS */</script>
+</body>
+</html>
