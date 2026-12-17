@@ -1,3 +1,7 @@
+import type { SignalFrame } from "./live";
+import type { Mechanics } from "./physics/motion";
+import { angles as shaftAngles, driverOf, gravityOf } from "./physics/shaft";
+import { coupler } from "./physics/coupler";
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -21,7 +25,7 @@ import {
   Minimize,
 } from "lucide-react";
 import { assembly, buildPart, homeCenter, homeEye, homeWidth, type V3 } from "./models";
-import { initialItems, partImage, programInfo, type Item, type Project } from "./lab";
+import { initialItems, partImage, type Item, type Project } from "./lab";
 import { connections, stockHarness } from "./connections";
 import softwareView from "./softwareView";
 import { disposeMesh, meshObject, meshGeometry, offsetPoints, resize, type Modeling } from "./mesh";
@@ -64,6 +68,8 @@ interface Props {
   grid: boolean;
   toggleGrid: () => void;
   playing: boolean;
+  mechanics?: Mechanics;
+  frame?: SignalFrame;
   seconds: number;
   preview?: boolean;
   modeling?: Modeling;
@@ -104,6 +110,7 @@ function setup(
     center.set(...(get().doc.items[0]?.pos || ([0, 25, 0] as V3))).multiplyScalar(0.04);
   const stage = new T.Group();
   scene.add(stage);
+  const mounts = new Map<string, T.Group>();
   const objs = new Map<string, T.Group>(),
     bounds = new Map<string, T.Box3>();
   let leads = new T.Group(),
@@ -343,11 +350,85 @@ function setup(
     if (get().labels) labelSelection(pts);
     ctx.restore();
   }
+  function resetLeads(doc: Project) {
+    scene.remove(leads);
+    leads.children.forEach(child => (child as T.Mesh).geometry.dispose());
+    leads = connections(doc);
+    scene.add(leads);
+  }
+  function livePoses(doc: Project, mechanics: Mechanics) {
+    const moving = new Map<string, Item>();
+    for (const [id, {angle, pose, shaft}] of mechanics.shafts) {
+      const motor = objs.get(id);
+      if (!motor) continue;
+      const horn = motor.getObjectByName("rotorHorn");
+      const axle = motor.getObjectByName("rotorShaft");
+      if (horn) horn.rotation.y = .44 + angle;
+      if (axle) axle.rotation.z = angle;
+      const mount = mounts.get(id);
+      mount?.quaternion.setFromAxisAngle(shaft.axis,angle);
+      const loadId = shaft.drive.loadId;
+      if (!loadId) continue;
+      const load = objs.get(loadId);
+      if (!load) continue;
+      load.position.copy(pose.position).multiplyScalar(.04);
+      load.quaternion.copy(pose.quaternion);
+      if (doc.links.some(l => l.from.startsWith(loadId+".") || l.to.startsWith(loadId+"."))) {
+        const it = doc.items.find(i => i.id === loadId);
+        if (it) moving.set(loadId, {...it,pos:pose.position.toArray(),rot:shaftAngles(pose.quaternion)});
+      }
+    }
+    if (moving.size) resetLeads({...doc,items:doc.items.map(i => moving.get(i.id) ?? i)});
+  }
+  function shaftGuide(id: string, mechanics: Mechanics) {
+    for (const [driver, {shaft, pose}] of mechanics.shafts) {
+      if (!shaft.drive.loadId || (driver !== id && shaft.drive.loadId !== id)) continue;
+      const point = (v: T.Vector3) => project(v.clone().multiplyScalar(.04));
+      const pivot = point(shaft.pivot);
+      const axis = point(shaft.pivot.clone().addScaledVector(shaft.axis, 24));
+      const center = point(pose.center);
+      ctx.save();
+      ctx.shadowColor = "#10131f";
+      ctx.shadowBlur = 4;
+      ctx.setLineDash([4,3]);
+      line(pivot, axis, "#97ceff", 1.5);
+      line(pivot, center, "#ffcb76", 1.5);
+      ctx.setLineDash([]);
+      for (const [xy,color] of [[pivot,"#97ceff"],[center,"#ffcb76"]] as const) {
+        ctx.beginPath();
+        ctx.arc(xy[0],xy[1],5,0,Math.PI*2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        line([xy[0]-8,xy[1]],[xy[0]+8,xy[1]],color,1);
+        line([xy[0],xy[1]-8],[xy[0],xy[1]+8],color,1);
+      }
+      if (gravityOf(get().doc) > 0 && Math.cos(controls.getPolarAngle()) < .96) {
+        const [x,y] = center;
+        line([x,y+8],[x,y+29],"#ffcb76",2);
+        for (const side of [-1,1])
+          line([x+side*4,y+23],[x,y+29],"#ffcb76",2);
+      }
+      ctx.restore();
+    }
+  }
   function draw() {
     frame = 0;
-    const { doc, selected, tool, playing, seconds, preview } = get();
+    const { doc, selected, tool, preview, mechanics, frame: signal } = get();
     if (!w || !h) return;
     camera.updateMatrixWorld();
+    if (mechanics && !preview) livePoses(doc,mechanics);
+    if (signal && !preview) {
+      for (const item of doc.items) {
+        if (item.kind !== "led") continue;
+        const emitted = signal.leds[item.id] ?? 0;
+        objs.get(item.id)?.traverse(node => {
+          if (node instanceof T.Mesh && node.material.emissive?.getHex()) {
+            node.material.emissiveIntensity = .04 + emitted * (node.material.transparent ? .9 : 2);
+          }
+        });
+      }
+    }
     ctx.clearRect(0, 0, w, h);
     if (get().grid) grid();
     if (get().modeling)
@@ -364,9 +445,7 @@ function setup(
         .filter((i) => i.kind === "wheel")
         .forEach((i) =>
           shadow(
-            toV(i.pos)
-              .multiplyScalar(1 / 25)
-              .setY(0),
+            (objs.get(i.id)?.position.clone() ?? toV(i.pos).multiplyScalar(.04)).setY(0),
             s * 1.36,
             s * 0.66,
             0.88,
@@ -381,7 +460,7 @@ function setup(
       stockHarness(doc) &&
       home &&
       !editDrag?.result &&
-      !doc.items.some((i) => i.mesh) &&
+      !doc.items.some((i) => i.mesh || i.motor?.loadId) &&
       initialItems.every((i) => {
         const match = doc.items.find((v) => v.id === i.id);
         return match && equal(match);
@@ -415,26 +494,28 @@ function setup(
       }
       for (const obj of objs.values()) obj.visible = true;
     }
-    if (playing) {
-      const info = programInfo(doc);
-      for (const item of doc.items.filter((i) => i.kind === "led")) {
-        const links = doc.links.filter((l) =>
-          [l.to, l.from].some((p) => p.startsWith(item.id + ".")),
-        );
-        if (links.length < 2) continue;
-        const lit =
-          info.blink && (info.steady || Math.floor((seconds * 1000) / info.rate) % 2 === 0);
-        const [x, y] = project(objs.get(item.id)!.localToWorld(new T.Vector3(0, 0.56, 0)));
-        const col =
-          item.id === "led2" ? "255,193,29" : item.id === "led3" ? "0,255,97" : "255,24,57";
-        const glow = ctx.createRadialGradient(x, y, 0, x, y, s * 0.57);
-        glow.addColorStop(0, lit ? "white" : "#430e14");
-        glow.addColorStop(0.29, lit ? `rgba(${col},.95)` : "#410611be");
-        glow.addColorStop(1, `rgba(${col},0)`);
+    if (signal && !preview) {
+      for (const item of doc.items) {
+        if (item.kind !== "led") continue;
+        const obj = objs.get(item.id);
+        if (!obj) continue;
+        const emitted = T.MathUtils.clamp(signal.leds[item.id] ?? 0,0,1);
+        if (emitted <= 0 && !cached) continue;
+        const [x, y] = project(obj.localToWorld(new T.Vector3(0, 0.56, 0)));
+        const col = item.id === "led2" ? "255,193,29" : item.id === "led3" ? "0,255,97" : "255,24,57";
+        const radius = s * item.scale * .59;
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        glow.addColorStop(0, emitted ? "white" : "#2d1727");
+        glow.addColorStop(.29, emitted ? 'rgba(' + col + ',.95)' : "#190d1ede");
+        glow.addColorStop(1, emitted ? 'rgba(' + col + ',0)' : "#190d1e00");
+        ctx.save();
+        ctx.globalAlpha = emitted ? Math.sqrt(emitted) : 1;
         ctx.fillStyle = glow;
-        ctx.fillRect(x - s, y - s, 2 * s, 2 * s);
+        ctx.fillRect(x-radius, y-radius, 2*radius, 2*radius);
+        ctx.restore();
       }
     }
+    if (mechanics && selected && !preview) shaftGuide(selected,mechanics);
     if (selected) selection(selected);
     if (tool === "Measure" && first && last) {
       line(project(first), project(last), "#ffca87", 2);
@@ -451,10 +532,16 @@ function setup(
   }
   function sync() {
     const { doc, selected, tool, snap, preview } = get();
-    scene.remove(leads);
-    leads.children.forEach((child) => (child as T.Mesh).geometry.dispose());
-    leads = connections(doc);
-    scene.add(leads);
+    resetLeads(doc);
+    for (const obj of mounts.values()) scene.remove(obj);
+    mounts.clear();
+    if (!preview) get().mechanics?.shafts.forEach(({shaft},id) => {
+      if (shaft.drive.loadId) {
+        const adapter = coupler(shaft);
+        scene.add(adapter);
+        mounts.set(id,adapter);
+      }
+    });
     for (const [id, g] of objs)
       if (!doc.items.some((i) => i.id === id && g.name === i.kind && i.mesh === g.userData.data)) {
         disposeMesh(g);
@@ -465,7 +552,7 @@ function setup(
     for (const item of doc.items) {
       let g = objs.get(item.id);
       if (!g) {
-        g = item.mesh ? meshObject(item.mesh) : buildPart(item.id, item.kind);
+        g = item.mesh ? meshObject(item.mesh) : buildPart(item.id, item.kind, !!preview);
         g.name = item.kind;
         objs.set(item.id, g);
         bounds.set(item.id, new T.Box3().setFromObject(g));
@@ -488,7 +575,7 @@ function setup(
     const action = ({ Move: "translate", Rotate: "rotate", Scale: "scale" } as const)[
       tool as "Move" | "Rotate" | "Scale"
     ];
-    if (action && objs.has(selected) && (!get().modeling || get().modeling?.mode === "Object")) {
+    if (action && objs.has(selected) && (!get().mechanics || !driverOf(doc,selected)) && (!get().modeling || get().modeling?.mode === "Object")) {
       if (!gizmo) {
         gizmo = new TransformControls(camera, host);
         scene.add(gizmo.getHelper());
@@ -589,7 +676,7 @@ function setup(
     let root = hit?.object;
     while (root && root.parent !== stage) root = root.parent!;
     let id = [...objs].find(([, v]) => v === root)?.[0];
-    if (!modeling && id !== selected) return;
+    if (!modeling && (id !== selected || !!driverOf(doc,selected))) return;
     let index = 0;
     if (modeling?.mode === "Vertex") {
       const item = doc.items.find((i) => i.id === selected);
@@ -764,6 +851,7 @@ function setup(
       host.removeEventListener("pointerup", endEdit, true);
       host.removeEventListener("pointercancel", endEdit, true);
       objs.forEach(disposeMesh);
+      leads.children.forEach(child => (child as T.Mesh).geometry.dispose());
       controls.dispose();
       gizmo?.dispose();
       gl?.dispose();
@@ -802,11 +890,12 @@ export default function Scene(props: Props) {
   useEffect(() => {
     if (props.modeling) setTool("Select");
   }, [props.modeling?.mode]);
-  useEffect(() => world.current?.request(), [props.playing, props.seconds, labels]);
+  useEffect(() => world.current?.request(), [props.playing, props.seconds, props.frame, props.mechanics, labels]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLSelectElement ||
         e.target instanceof HTMLTextAreaElement ||
         e.metaKey ||
         e.ctrlKey ||
