@@ -1,0 +1,74 @@
+.cloud-pane {
+  overflow-wrap: anywhere;
+}
+.cloud-pane fieldset {
+  min-width: 0;
+}
+.cloud-pane .cloud-row,
+.cloud-pane .cloud-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.cloud-pane .cloud-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.cloud-pane .cloud-actions {
+  margin: 11px 0 0;
+  flex-wrap: wrap;
+}
+.cloud-pane .cloud-alt {
+  width: 100%;
+  margin-top: 16px;
+}
+.cloud-pane .cloud-current,
+.cloud-pane .cloud-confirm {
+  background: var(--soft);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  margin: 10px 0 20px;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.cloud-pane .cloud-confirm {
+  margin-bottom: 0;
+}
+.cloud-pane .cloud-confirm p {
+  margin: 0;
+}
+.cloud-pane .cloud-status:not(:empty) {
+  margin: 9px 0;
+  font-size: 12px;
+  color: var(--mint);
+}
+.cloud-pane h4 {
+  font-family: var(--heading);
+  margin-bottom: 12px;
+}
+.cloud-pane strong {
+  font-size: 13px;
+  color: var(--text);
+}
+.cloud-pane small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.cloud-pane .cloud-version {
+  margin-top: 12px;
+}
+.cloud-pane .cloud-card {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.cloud-pane .cloud-card:last-child {
+  padding-bottom: 0;
+}
+.cloud-pane .cloud-card input {
+  margin-top: 11px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
