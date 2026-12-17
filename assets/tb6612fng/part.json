@@ -1,0 +1,299 @@
+{
+  "id": "tb6612fng",
+  "name": "SparkFun TB6612FNG Dual Motor Driver",
+  "category": "motor-drivers",
+  "source": "https://github.com/sparkfun/Motor_Driver-Dual_TB6612FNG",
+  "notes": "ROB-14451 without headers. Connector pads, net order and component locations follow the V11 EAGLE drawing. AO and BO use the Toshiba letter O in pin IDs and the SparkFun digit 0 in printed legends. Mask traces, ink, solder and capacitor heights are illustrative. No simulation model.",
+  "pins": [
+    {
+      "id": "VM",
+      "position": [
+        -7.62,
+        8.89,
+        1.584
+      ],
+      "kind": "power",
+      "group": "JP1",
+      "pad": 8,
+      "net": "VM",
+      "label": "VM",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "VCC",
+      "position": [
+        -7.62,
+        6.35,
+        1.584
+      ],
+      "kind": "power",
+      "group": "JP1",
+      "pad": 7,
+      "net": "VCC",
+      "label": "VCC",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "GND1",
+      "position": [
+        -7.62,
+        3.81,
+        1.584
+      ],
+      "kind": "ground",
+      "group": "JP1",
+      "pad": 6,
+      "net": "GND",
+      "label": "GND",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "AO1",
+      "position": [
+        -7.62,
+        1.27,
+        1.584
+      ],
+      "kind": "output",
+      "group": "JP1",
+      "pad": 5,
+      "net": "AO1",
+      "label": "A01",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "AO2",
+      "position": [
+        -7.62,
+        -1.27,
+        1.584
+      ],
+      "kind": "output",
+      "group": "JP1",
+      "pad": 4,
+      "net": "AO2",
+      "label": "A02",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "BO2",
+      "position": [
+        -7.62,
+        -3.81,
+        1.584
+      ],
+      "kind": "output",
+      "group": "JP1",
+      "pad": 3,
+      "net": "BO2",
+      "label": "B02",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "BO1",
+      "position": [
+        -7.62,
+        -6.35,
+        1.584
+      ],
+      "kind": "output",
+      "group": "JP1",
+      "pad": 2,
+      "net": "BO1",
+      "label": "B01",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "GND2",
+      "position": [
+        -7.62,
+        -8.89,
+        1.584
+      ],
+      "kind": "ground",
+      "group": "JP1",
+      "pad": 1,
+      "net": "GND",
+      "label": "GND",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "PWMA",
+      "position": [
+        7.62,
+        8.89,
+        1.584
+      ],
+      "kind": "input",
+      "group": "JP2",
+      "pad": 1,
+      "net": "PWMA",
+      "label": "PWMA",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": true
+    },
+    {
+      "id": "AIN2",
+      "position": [
+        7.62,
+        6.35,
+        1.584
+      ],
+      "kind": "input",
+      "group": "JP2",
+      "pad": 2,
+      "net": "AIN2",
+      "label": "AI2",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "AIN1",
+      "position": [
+        7.62,
+        3.81,
+        1.584
+      ],
+      "kind": "input",
+      "group": "JP2",
+      "pad": 3,
+      "net": "AIN1",
+      "label": "AI1",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "STBY",
+      "position": [
+        7.62,
+        1.27,
+        1.584
+      ],
+      "kind": "input",
+      "group": "JP2",
+      "pad": 4,
+      "net": "STBY",
+      "label": "STBY",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "BIN1",
+      "position": [
+        7.62,
+        -1.27,
+        1.584
+      ],
+      "kind": "input",
+      "group": "JP2",
+      "pad": 5,
+      "net": "BIN1",
+      "label": "BI1",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "BIN2",
+      "position": [
+        7.62,
+        -3.81,
+        1.584
+      ],
+      "kind": "input",
+      "group": "JP2",
+      "pad": 6,
+      "net": "BIN2",
+      "label": "BI2",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    },
+    {
+      "id": "PWMB",
+      "position": [
+        7.62,
+        -6.35,
+        1.584
+      ],
+      "kind": "input",
+      "group": "JP2",
+      "pad": 7,
+      "net": "PWMB",
+      "label": "PWMB",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": true
+    },
+    {
+      "id": "GND3",
+      "position": [
+        7.62,
+        -8.89,
+        1.584
+      ],
+      "kind": "ground",
+      "group": "JP2",
+      "pad": 8,
+      "net": "GND",
+      "label": "GND",
+      "bore_mm": 1.1176,
+      "connector": "plated-hole",
+      "pwm": false
+    }
+  ],
+  "mounts": [],
+  "reference": "https://github.com/sparkfun/Motor_Driver-Dual_TB6612FNG/blob/76bbcba16c4510c8bd9ab6b4622172a7d70bfd22/Hardware/SparkFun_Motor_Driver-TB6612FNG_v11.brd",
+  "referenceSha256": "0c71c32c7531e2c468b7752a91a1cac0903d8cac6a23562e9ce99de4ec855f6e",
+  "datasheet": "https://cdn.sparkfun.com/datasheets/Robotics/TB6612FNG.pdf",
+  "attribution": "Adapted from SparkFun Electronics Motor Driver Dual TB6612FNG V11. Original stylized meshes, simplified routing and revised silkscreen.",
+  "license": "CC-BY-SA-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "mpn": "ROB-14451",
+  "boardMm": [
+    20.32,
+    20.32,
+    1.57
+  ],
+  "pitch": 2.54,
+  "rowSpacing": 15.24,
+  "controller": "TB6612FNG",
+  "package": "SSOP24-P-300-0.65A",
+  "schema": 1,
+  "units": "mm",
+  "up": "Z",
+  "bounds": [
+    [
+      -10.16,
+      -10.16,
+      -0.0305
+    ],
+    [
+      10.16,
+      10.16,
+      3.62
+    ]
+  ],
+  "triangles": 25425,
+  "stage": "review"
+}
