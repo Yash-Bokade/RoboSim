@@ -1,0 +1,52 @@
+.editor .work-title select {
+  max-width: calc(100% - 135px);
+}
+.editor .runtime-guide {
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  background: #222640;
+  color: #c4d9f9;
+  border-bottom: 1px solid var(--line);
+  max-height: 30%;
+  overflow: auto;
+}
+.editor .runtime-guide[role="alert"] {
+  background: #3b2432;
+  color: #ffadc2;
+}
+.editor .runtime-image {
+  flex: 1;
+  padding: 30px 20px;
+  text-align: center;
+  overflow: auto;
+  background: var(--inset);
+}
+.editor .runtime-image svg {
+  color: var(--lav);
+  margin: 0 auto 15px;
+}
+.editor .runtime-image h3 {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.editor .runtime-image p {
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #a7b5d5;
+}
+.editor .runtime-image button {
+  margin: auto;
+  height: auto;
+  white-space: normal;
+  padding: 9px;
+}
+.editor .editor-status span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.editor .editor-status span:last-child {
+  flex: none;
+}
