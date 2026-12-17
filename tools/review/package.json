@@ -1,0 +1,16 @@
+{
+  "name": "robosim-model-review",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "three": "0.180.0"
+  }
+}
