@@ -12,3 +12,6 @@ node_modules/
 __pycache__/
 *.blend[0-9]
 .DS_Store
+
+# Reproducible review builds
+/dist/
