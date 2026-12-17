@@ -1,3 +1,8 @@
+import { MotorPanel } from "./physics/MotorPanel";
+import type { Mechanics } from "./physics/motion";
+import { driverOf, isMotor } from "./physics/shaft";
+import { MeterControls } from "./circuits/MeterControls";
+import type { SignalFrame } from "./live";
 import { useState, useEffect, type ReactNode } from "react";
 import { dimensions } from "./mesh";
 import {
@@ -20,6 +25,7 @@ import {
   X,
   Grid2X2,
   Activity,
+  Axis3D,
   Cpu,
   Move3D,
   Lightbulb,
@@ -37,7 +43,6 @@ import {
   categories,
   partImage,
   desc,
-  invalid,
   type Item,
   type Project,
   type Part,
@@ -373,6 +378,9 @@ export function NumberField({
   );
 }
 export function Inspector({
+  mechanics,
+  frame,
+  save,
   editMesh,
   doc,
   item,
@@ -387,6 +395,9 @@ export function Inspector({
 }: {
   doc: Project;
   editMesh: () => void;
+  mechanics: Mechanics;
+  frame: SignalFrame;
+  save: (doc: Project) => void;
   item?: Item;
   update: (i: Item) => void;
   remove: () => void;
@@ -407,6 +418,7 @@ export function Inspector({
     links.flatMap((l) => [l.from, l.to]).filter((pin) => pin.split(".")[0] === item?.id),
   );
   const [pinHint, setPinHint] = useState("");
+  const mounted = item && driverOf(doc,item.id);
   return (
     <aside className="inspector pane">
       <div className="pane-head">
@@ -492,7 +504,11 @@ export function Inspector({
           >
             {tab === "Properties" ? (
               <>
-                <Fold title="Transform" icon={Move3D}>
+                <Fold title={mounted ? "Shaft joint" : isMotor(item) ? "Motor & load" : "Attach to motor"}
+                  icon={Axis3D} initial={!!mounted || isMotor(item) || !!item.mesh || item.kind === "wheel"}>
+                  <MotorPanel doc={doc} item={item} mechanics={mechanics} save={save} select={select}/>
+                </Fold>
+                {!mounted && <Fold title="Transform" icon={Move3D} initial={!isMotor(item)}>
                   {(["pos", "rot"] as const).map((k) => (
                     <div className="transform-set" key={k}>
                       <div>
@@ -517,7 +533,7 @@ export function Inspector({
                       </div>
                     </div>
                   ))}
-                </Fold>
+                </Fold>}
                 {item.mesh ? (
                   <Fold title="Geometry">
                     <dl className="specs">
@@ -578,17 +594,9 @@ export function Inspector({
                         </div>
                       )}
                     </Fold>
-                    <Fold
-                      title="Simulation"
-                      icon={Activity}
-                      initial={false}
-                      note={<span className="preview-note">Preview</span>}
-                    >
-                      <p className="simulation-note">
-                        Run shows a sample response. Electrical and physics engines are not
-                        connected.
-                      </p>
-                    </Fold>
+                    {!!p.pins.length && <Fold title="Circuit" icon={Activity}>
+                      <MeterControls item={item} frame={frame} update={update}/>
+                    </Fold>}
                     <Fold title="About this part" icon={Lightbulb}>
                       <div className="about">
                         <p>{p.tip}</p>
@@ -628,7 +636,7 @@ export function Inspector({
                 <p>{links.length} connections</p>
                 {links.map((l) => (
                   <button
-                    className={invalid(l) ? "danger" : ""}
+                    className={frame.faults?.includes(l.from) ? "danger" : ""}
                     key={l.i}
                     onClick={() => unlink(l.i)}
                     title="Disconnect"
