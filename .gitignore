@@ -15,3 +15,8 @@ __pycache__/
 
 # Reproducible review builds
 /dist/
+/app/dist/
+/app/data/
+/app/.vite/
+/app/coverage/
+/app/test-results/

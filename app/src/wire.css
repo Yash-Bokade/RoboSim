@@ -1,0 +1,253 @@
+.work-title.circuit-bar {
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  flex: none;
+  font-size: 13px;
+}
+.circuit-bar .muted {
+  font-weight: 450;
+  margin-left: 4px;
+}
+.circuit-bar > i {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+  margin: 0 8px;
+}
+.wire-zoom {
+  font: 12px var(--mono);
+  color: var(--dim);
+  width: 38px;
+}
+.wire-colors {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.wire-colors button {
+  width: 17px;
+  height: 17px;
+  color: #111527;
+  border-radius: var(--radius);
+}
+.wire-colors button:hover,
+.wire-colors button[aria-pressed="true"] {
+  outline: 1px solid #cdd3ea;
+  outline-offset: 2px;
+  color: #141624;
+}
+.wire-colors svg {
+  stroke-width: 3;
+}
+.wire-surface {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background-color: #111420;
+  background-image: radial-gradient(circle, #41455b 1px, transparent 1.1px);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  outline: none;
+}
+.wire-surface:active,
+.circuit-node.dragging,
+.circuit-node.dragging button {
+  cursor: grabbing;
+}
+.circuit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  isolation: isolate;
+}
+.circuit-node {
+  position: absolute;
+  border-radius: var(--radius);
+  background: #1c2030;
+  box-shadow: 0 0 0 1px #3c4159;
+  cursor: grab;
+  touch-action: none;
+}
+.circuit-node.selected,
+.circuit-node:focus-within {
+  box-shadow: 0 0 0 1.6px var(--blue);
+  z-index: 1;
+}
+.circuit-node.dragging {
+  z-index: 3;
+}
+.node-name {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  height: 36px;
+  font:
+    600 14px "Inter Variable",
+    sans-serif;
+  cursor: grab;
+  border-bottom: 1px solid #34394d;
+  padding: 0 11px 0 14px;
+  text-align: left;
+}
+.node-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.node-name svg {
+  color: #848eab;
+}
+.node-image {
+  position: absolute;
+  inset: 48px 52px 14px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.node-image img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 148px;
+  object-fit: contain;
+}
+.node-image.left-art {
+  left: 14px;
+  right: 68px;
+}
+.node-image.right-art {
+  left: 76px;
+  right: 12px;
+}
+.node-image.left-art img,
+.node-image.right-art img {
+  max-height: 85px;
+}
+.port {
+  font: 12.5px var(--mono);
+  color: #b9c3dc;
+  cursor: crosshair;
+  position: absolute;
+  left: -12px;
+  height: 24px;
+  transform: translateY(-50%);
+  justify-content: flex-start;
+  padding: 0 6px;
+  gap: 9px;
+  min-width: 58px;
+  border-radius: var(--radius);
+  touch-action: none;
+}
+.port.east {
+  left: auto;
+  right: -12px;
+  flex-direction: row-reverse;
+}
+.port i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: var(--radius);
+  background: #23283d;
+  border: 1.5px solid #909bb8;
+  box-shadow: 0 0 0 2px #171a2b;
+}
+.port i[style*="background"] {
+  border-color: #ffffff52;
+}
+.port:hover,
+.port.hot,
+.port:focus-visible {
+  background: #39405e;
+  color: white;
+  z-index: 1;
+}
+.port:hover i,
+.port.hot i,
+.port:focus-visible i {
+  border-color: white;
+  box-shadow: 0 0 0 3px #679fff;
+  transform: scale(1.07);
+}
+.paths {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+.paths .lead-shadow {
+  stroke: #0a0c17;
+  stroke-width: 6;
+}
+.paths .lead {
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+.paths .lead-hit {
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: move;
+  outline: none;
+}
+.paths g:is(:hover, :focus-within, .picked) .lead {
+  stroke-width: 4;
+  opacity: 1;
+}
+.paths g.picked .lead-shadow {
+  stroke: #f5efff;
+  stroke-width: 6;
+}
+.paths.handles {
+  z-index: 5;
+}
+.paths.handles circle {
+  fill: #e5ebff;
+  stroke: #191e30;
+  stroke-width: 2.5;
+  cursor: move;
+  pointer-events: all;
+}
+.paths.handles circle:hover {
+  fill: var(--lav);
+  stroke: white;
+}
+.wire-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #151826;
+  color: #a6aec9;
+  height: 32px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  padding: 0 10px;
+  flex: none;
+}
+.wire-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+  pointer-events: none;
+}
+@media (max-width: 960px) {
+  .circuit-bar > .muted {
+    display: none;
+  }
+  .work-title.circuit-bar {
+    gap: 4px;
+  }
+  .wire-help {
+    font-size: 11px;
+  }
+}
