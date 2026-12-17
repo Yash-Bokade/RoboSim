@@ -1,6 +1,6 @@
 # Model authoring
 
-Blender 4.3 Python. Write models/{family}.py using `from kit import *`. Module exposes zero-argument builders via `MODELS = {"slug": build_function, ...}`. No work at import time. Each build calls `part` once then generates objects and pins. Run from a worktree root with `blender -t 1 -b -noaudio --factory-startup --python-exit-code 1 --python /workspace/RoboSim/tools/build.py -- slug`. Main checkout will supply kit.py and build.py. Output is `assets/slug/model.glb` and `assets/slug/part.json`. Don't change the build tools from a model branch.
+Blender 4.3 Python. Write models/{family}.py using `from kit import box, cyl, mat, part, pin`. Module exposes zero-argument builders via `MODELS = {"slug": build_function, ...}`. No work at import time. Each build calls `part` once then generates objects and pins. Run from a worktree root with `blender -t 1 -b -noaudio --factory-startup --python-exit-code 1 --python tools/build.py -- slug`. Output is `assets/slug/model.glb` and `assets/slug/part.json`. Don't change the build tools from a model branch.
 
 Coordinates use mm, Z up, right-handed. Origin at center of the part in XY at mounting plane Z=0. Visual mesh locations are centers. Angles in degrees, rotation XYZ. Front camera looks from positive X, negative Y, positive Z. Base these on the physical item. All material arguments can be six-digit hex strings with # or material objects. Public API below, positional OK. Each mesh call returns a Blender object. No other helpers implied. Use bpy directly for extra shapes, assign your own object materials. Use few operators for speed.
 
@@ -12,7 +12,7 @@ mat(name, hex_color, metallic=0.0, roughness=0.44, alpha=1.0, emission=0.0) # na
 box(name, center, size, material, bevel=0, rot=(0,0,0))
 cyl(name, center, radius, depth, material, bevel=0, rot=(0,0,0), n=32) # Z axis
 ring(name, center, outer, inner, depth, material, rot=(0,0,0), n=32)
-sphere(name, center, radii, material, n=24) # radii tuple
+sphere(name, center, radii, material, n=24, rot=(0,0,0)) # radii tuple
 wire(name, points, radius, material, smooth=False) # polyline or smooth Bezier
 label(text, center, size, material, rot=(0,0,0)) # centered, text height approx 0.7*size, flat facing +Z, default Blender Bfont
 ```
