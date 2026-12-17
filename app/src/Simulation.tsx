@@ -1,30 +1,66 @@
-import { useState, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Box, Navigation, ScanLine, Camera, Grid2x2Plus, Download, Trash2 } from "lucide-react";
+import type { Project, Player } from "./lab";
+import type { SignalFrame, LogFn } from "./live";
+import { CameraView, MapView } from "./learning/MapView";
+import { TrainingPanel } from "./learning/TrainingPanel";
 import {
-  FileCode2,
-  Bug,
-  StepForward,
-  RotateCcw,
-  Box,
-  Navigation,
-  ScanLine,
-  Camera,
-} from "lucide-react";
-import { files, languages, partImage, programInfo, type Project, type Player } from "./lab";
-import { Grip, Chart } from "./Console";
-const route = [
-  [102, 333],
-  [102, 90],
-  [311, 90],
-  [311, 212],
-  [523, 212],
-  [523, 333],
-  [102, 333],
-];
-function location(n: number) {
-  const i = Math.floor(n / 2) % 6,
-    t = (n % 2) / 2;
-  return route[i].map((v, j) => v + (route[i + 1][j] - v) * t);
+  barriers,
+  settings,
+  METRES,
+  pathfind,
+  starts,
+  pickup,
+  delivery,
+  protectedCells,
+  shelves,
+  type Settings,
+} from "./learning/floor";
+import { Trainer } from "./learning/training";
+import {
+  advance,
+  cast,
+  createWorld,
+  metricsCsv,
+  wheelInputs,
+  type Drivetrain,
+  type Milestone,
+  type World,
+} from "./learning/warehouse";
+import "./learning/navigation.css";
+
+type Props = {
+  seconds: number;
+  player: Player;
+  lab: boolean;
+  start: () => void;
+  pause: () => void;
+  reset: () => void;
+  doc: Project;
+  save: (doc: Project) => void;
+  frame: SignalFrame;
+  mechanics?: Drivetrain;
+  log: LogFn;
+  onProgress: (milestone: Milestone) => void;
+  onRange?: (metres: number) => void;
+};
+
+const labels: Record<Milestone, string> = {
+  pickup: "Package collected",
+  delivery: "Package delivered",
+  fleet: "Two rovers completed deliveries",
+  trained: "Learned policy completed the route",
+};
+
+function exportMetrics(world: World) {
+  const url = URL.createObjectURL(new Blob([metricsCsv(world)], { type: "text/csv" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "warehouse-metrics.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
 export function Simulation({
   seconds,
   player,
@@ -32,237 +68,283 @@ export function Simulation({
   start,
   pause,
   reset,
-}: {
-  seconds: number;
-  player: Player;
-  lab: boolean;
-  start: () => void;
-  pause: () => void;
-  reset: () => void;
-}) {
-  const [rays, R] = useState(true),
-    [cam, C] = useState(true),
-    [path, P] = useState(true),
-    [robots, setRobots] = useState(3),
-    [env, setEnv] = useState("Warehouse"),
-    [rate, setRate] = useState(0.001),
-    [speed, setSpeed] = useState(1);
-  const n = seconds * speed,
-    live = player === "running",
-    carrying = n % 12 >= 4 && n % 12 < 10;
+  doc,
+  save,
+  frame,
+  mechanics,
+  log,
+  onProgress,
+  onRange,
+}: Props) {
+  const [rays, setRays] = useState(true),
+    [cam, setCam] = useState(true),
+    [path, setPath] = useState(true);
+  const [edit, setEdit] = useState(false);
+  const [trainingRevision, clearTrainer] = useReducer((n) => n + 1, 0);
+  const [trainingFrame, refresh] = useReducer((n) => n + 1, 0);
+  const [, draw] = useReducer((n) => n + 1, 0);
+  const config = useMemo(() => settings(doc.warehouse), [doc.warehouse]);
+  const update = (patch: Partial<Settings>) =>
+    save({ ...doc, warehouse: settings({ ...config, ...patch }) });
+  const live = player === "running";
+  const editing = edit && !live;
+  useEffect(() => {
+    if (live) setEdit(false);
+  }, [live]);
+
+  // Keep the simulation and training data when unrelated project fields change.
+  const mapKey = config.environment + "/" + config.obstacles.join(",");
+  const walls = useMemo(() => barriers(config), [mapKey]);
+  const possible = useMemo(
+    () => !!pathfind(starts[0], pickup, walls).length && !!pathfind(pickup, delivery, walls).length,
+    [walls],
+  );
+  const trainer = useMemo(
+    () => new Trainer(walls, config.snapshot),
+    [walls, config.snapshot, trainingRevision],
+  );
+  const result = useMemo(() => trainer.evaluate(), [trainer, trainingFrame]);
+  const [test, setTest] = useState<{ walls: Set<number>; route: number[] }>();
+  const policy = test?.walls === walls ? test.route : undefined;
+  const control = policy ? "policy" : (config.drive ?? "planner");
+  const count = control === "planner" && lab ? config.robots : 1;
+  const { axles, left, right } = wheelInputs(doc, frame, mechanics);
+
+  // One fixed-step world per course and controller. Guard repeated effects and
+  // reset the integrator on a backwards jump of the lab clock.
+  const run = useMemo(
+    () => ({
+      world: createWorld(walls, count, control, policy),
+      previous: seconds,
+      sent: new Set<Milestone>(),
+      range: -1,
+    }),
+    [walls, count, control, policy],
+  );
+  useLayoutEffect(() => {
+    const dt = seconds - run.previous;
+    run.previous = seconds;
+    if (dt < 0 || (player === "ready" && run.world.tick > 0)) {
+      run.world = createWorld(walls, count, control, policy);
+      run.sent.clear();
+      draw();
+    } else if (dt > 0 && !run.world.complete && !editing) {
+      const events = advance(run.world, dt, left, right);
+      for (const event of events) {
+        if (run.sent.has(event)) continue;
+        run.sent.add(event);
+        onProgress(event);
+        log(labels[event], "ok");
+      }
+      if (events.has("trained") && live) pause();
+      draw();
+    }
+    const rover = run.world.robots[0];
+    const metres = cast(run.world, rover, rover.yaw).range * METRES;
+    if (run.range !== metres) {
+      run.range = metres;
+      onRange?.(metres);
+    }
+  }, [
+    run,
+    seconds,
+    player,
+    editing,
+    left,
+    right,
+    walls,
+    count,
+    control,
+    policy,
+    live,
+    onProgress,
+    log,
+    pause,
+    onRange,
+  ]);
+
+  function toggle(cell: number) {
+    if (protectedCells.has(cell) || (config.environment === "Warehouse" && shelves.has(cell))) return;
+    const cells = config.obstacles;
+    setTest(undefined);
+    update({
+      obstacles: cells.includes(cell) ? cells.filter((c) => c !== cell) : [...cells, cell],
+      snapshot: undefined,
+    });
+  }
+  function evaluate(route: number[]) {
+    reset();
+    setEdit(false);
+    setTest({ walls, route: [...route] });
+    setPath(true);
+  }
+  const world = run.world,
+    rover = world.robots[0];
+  const delivered = world.robots.reduce((n, r) => n + r.delivered, 0);
+  const range = cast(world, rover, rover.yaw).range * METRES;
+  const motorStatus = !axles.length
+    ? "Add a motor in Build. Use one for a shared axle or two for steering."
+    : axles
+        .map(({ name, source, volts, rpm }, index) => {
+          const axle = axles.length === 1 ? "Shared axle" : index ? "Right" : "Left";
+          return `${axle} · ${name} · ${source === "manual" ? "manual" : volts.toFixed(2) + " V"} · ${rpm.toFixed(0)} rpm`;
+        })
+        .join("    ");
+  const status = editing
+    ? "Select a cell to add or remove a barrier. Blue dots mark protected starts. Course edits reset training."
+    : world.complete
+      ? "Policy delivered the parcel. Reset to replay."
+      : control === "motors"
+        ? motorStatus
+        : control === "policy"
+          ? live
+            ? "Testing the learned route"
+            : "Learned route loaded. Press Run to test."
+          : world.robots.every((r) => r.waiting)
+            ? "No route available. Check the barriers and fleet size."
+            : !possible
+              ? "Rover 1 cannot reach both stations. Edit the course to open a route."
+              : `${count === 1 ? "1 rover" : count + " rovers"} · Collect the amber box and deliver it to the green station.`;
+  const metrics = [
+    ["Speed", rover.speed.toFixed(2) + " m/s"],
+    ["Distance", rover.travelled.toFixed(2) + " m"],
+    ["Front range", range.toFixed(2) + " m"],
+    ["Contacts", String(rover.collisions)],
+    ["Payload", rover.carrying ? "1 box" : "Empty"],
+    [count === 1 ? "Delivered" : "Fleet delivered", String(delivered)],
+  ];
   return (
-    <div className="sim-mode">
+    <div className="sim-mode navigation-lab">
       <div className="sim-main">
         <div className="work-title">
           <Box />
-          {lab ? "Robot training lab" : "Warehouse 01"}
-          <span className="tag">Simulated</span>
+          <select
+            aria-label="Environment"
+            value={config.environment}
+            onChange={(e) => {
+              setTest(undefined);
+              update({
+                environment: e.target.value as Settings["environment"],
+                obstacles: [],
+                snapshot: undefined,
+              });
+            }}
+          >
+            <option>Warehouse</option>
+            <option>Open floor</option>
+          </select>
+          <select
+            aria-label="Rover controller"
+            value={control}
+            onChange={(e) => {
+              if (e.target.value === "policy") {
+                if (result) evaluate(result);
+              } else {
+                setTest(undefined);
+                update({ drive: e.target.value as Settings["drive"] });
+              }
+            }}
+          >
+            <option value="planner">{lab ? "A* fleet" : "A* navigation"}</option>
+            <option value="motors">Motor drive</option>
+            {(result || policy) && <option value="policy">Learned policy</option>}
+          </select>
           <div className="spacer" />
-          {[
-            [rays, R, ScanLine, "LiDAR"],
-            [path, P, Navigation, "Pathfinding"],
-            [cam, C, Camera, "Onboard camera"],
-          ].map(([on, set, Ic, name]: any) => (
+          <button
+            className={"outline" + (editing ? " editing" : "")}
+            aria-pressed={editing}
+            aria-label="Edit obstacles"
+            onClick={() => {
+              if (live) pause();
+              setEdit(!editing);
+            }}
+          >
+            <Grid2x2Plus size={15} />
+            {editing ? "Done" : "Obstacles"}
+          </button>
+          {(
+            [
+              [rays, setRays, ScanLine, "LiDAR"],
+              [path, setPath, Navigation, "Pathfinding"],
+              [cam, setCam, Camera, "Onboard camera"],
+            ] as const
+          ).map(([on, set, Icon, title]) => (
             <button
+              key={title}
               className={"icon " + (on ? "accent" : "")}
-              key={name}
-              title={name}
+              aria-label={title}
+              title={title}
+              aria-pressed={on}
               onClick={() => set(!on)}
             >
-              <Ic />
+              <Icon />
             </button>
           ))}
         </div>
-        <div className="warehouse">
-          <svg viewBox="0 0 640 400">
-            <defs>
-              <pattern id="floor" width="24" height="24" patternUnits="userSpaceOnUse">
-                <rect width="24" height="24" fill="#242b42" stroke="#303951" />
-              </pattern>
-            </defs>
-            <rect
-              x="30"
-              y="30"
-              width="580"
-              height="347"
-              rx="4"
-              fill="url(#floor)"
-              stroke="#4e5975"
-              strokeWidth={5}
-            />
-            {env !== "Open floor" &&
-              [143, 355].flatMap((x) =>
-                [133, 254].map((y) => (
-                  <g key={x + y} transform={`translate(${x} ${y})`}>
-                    <rect
-                      width="129"
-                      height="44"
-                      rx={4}
-                      fill="#141826"
-                      stroke="#597395"
-                      strokeWidth="4"
-                    />
-                    {[0, 1, 2, 3].map((i) => (
-                      <g key={i}>
-                        <rect
-                          x={6 + i * 31}
-                          y={6}
-                          width={25}
-                          height={31}
-                          fill="#bd815c"
-                          stroke="#dcab7b"
-                          strokeWidth={2}
-                        />
-                        <path d={`M${18 + i * 31} 7v29`} stroke="#f0cda4" strokeWidth={5} />
-                      </g>
-                    ))}
-                  </g>
-                )),
-              )}
-            <rect x={283} y={60} width={56} height={54} rx={4} fill="#f9a66d39" stroke="#f9a66d" />
-            <rect x={494} y={306} width={56} height={54} rx={4} fill="#6aedc434" stroke="#6aedc4" />
-            <text x={284} y={52} fill="#ffc49a" fontSize="12">
-              PICK UP
-            </text>
-            <text x={494} y={291} fill="#76e9bd" fontSize="12">
-              DELIVER
-            </text>
-            {path && (
-              <polyline
-                points={route.map((a) => a.join(",")).join(" ")}
-                fill="none"
-                stroke="#75baff"
-                strokeWidth="3"
-                strokeDasharray="6 6"
-              />
-            )}
-            {Array.from({ length: lab ? robots : 1 }, (_, i) => {
-              const [x, y] = location(n + (12 * i) / robots);
-              return (
-                <g key={i} transform={`translate(${x},${y})`}>
-                  {rays &&
-                    Array.from({ length: 24 }, (_, j) => (
-                      <path
-                        key={j}
-                        d="M0 0 L0 69"
-                        transform={`rotate(${15 * j + n * 3})`}
-                        stroke="#5fdefd"
-                        opacity=".37"
-                      />
-                    ))}
-                  <image href={partImage("rover")} width="91" height="77" x="-45" y="-40" />
-                  {n % 12 >= 4 && n % 12 < 10 && (
-                    <rect
-                      x="-10"
-                      y="-21"
-                      width="20"
-                      height="20"
-                      fill="#edab6a"
-                      stroke="#f9cc95"
-                      strokeWidth="2"
-                    />
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-          {cam && (
-            <div className="camera">
-              <span>CAM 01 · {live ? "LIVE" : "STANDBY"}</span>
-              <svg viewBox="0 0 160 74">
-                <path fill="#343e59" d="M0 0H160L93 35H67Z" />
-                <path fill="#65708b" d="M0 74H160L93 35H67Z" />
-                {Array.from({ length: 8 }, (_, i) => {
-                  const f = 1 + ((i + n) % 8) * 0.44;
-                  return (
-                    <g key={i} transform={`translate(80 35) scale(${f})`}>
-                      {[-1, 1].map((s) => (
-                        <g key={s} transform={`scale(${s},1)`}>
-                          <rect
-                            x={12}
-                            y={-9}
-                            width={4}
-                            height={15}
-                            fill="#9b7055"
-                            stroke="#364566"
-                          />
-                          <path d="M12 -4h4M12 1h4" stroke="#eeb989" />
-                        </g>
-                      ))}
-                    </g>
-                  );
-                })}
-                <path d="M80 74V40" stroke="#81e9d0" strokeDasharray="4 3" />
-              </svg>
-            </div>
+        <div className="course-note">
+          <span>{status}</span>
+          {editing && !!config.obstacles.length && (
+            <button
+              className="link"
+              onClick={() => {
+                setTest(undefined);
+                update({ obstacles: [], snapshot: undefined });
+              }}
+            >
+              <Trash2 size={14} /> Clear
+            </button>
+          )}
+          {!editing && !live && !world.complete && (
+            <button className="link" onClick={start}>
+              {player === "ready" ? "Run" : "Resume"}
+            </button>
           )}
         </div>
+        <div className="warehouse">
+          <MapView
+            world={world}
+            config={config}
+            edit={editing}
+            rays={rays && !editing}
+            paths={path}
+            toggle={toggle}
+          />
+          {cam && !editing && <CameraView world={world} live={live} />}
+        </div>
         <div className="metrics">
-          {[
-            ["Speed", live ? (0.64 * speed).toFixed(2) + " m/s" : "0 m/s"],
-            ["Distance", (n * 0.64).toFixed(1) + " m"],
-            ["Delivered", String(Math.floor(n / 12))],
-            ["Payload", carrying ? "1 box" : "Empty"],
-            ["Battery", Math.max(0, 100 - Math.floor(n / 14)) + "%"],
-          ].map(([k, v]) => (
+          {metrics.map(([k, v]) => (
             <div key={k}>
               {k}
               <strong>{v}</strong>
             </div>
           ))}
+          <button
+            className="icon"
+            aria-label="Download rover metrics"
+            title="Download rover metrics as CSV"
+            onClick={() => exportMetrics(world)}
+          >
+            <Download size={16} />
+          </button>
         </div>
       </div>
       {lab && (
-        <aside className="training scroll">
-          <h3>Reinforcement learning</h3>
-          <label>
-            Environment
-            <select value={env} onChange={(e) => setEnv(e.target.value)}>
-              <option>Warehouse</option>
-              <option>Open floor</option>
-            </select>
-          </label>
-          <label>
-            Robots · {robots}
-            <input
-              type="range"
-              min="2"
-              max="6"
-              value={robots}
-              onChange={(e) => setRobots(+e.target.value)}
-            />
-          </label>
-          <label>
-            Learning rate
-            <input
-              type="number"
-              min="0.0001"
-              max="1"
-              step="0.0001"
-              value={rate}
-              onChange={(e) => setRate(+e.target.value)}
-            />
-          </label>
-          <label>
-            Training speed
-            <select value={speed} onChange={(e) => setSpeed(+e.target.value)}>
-              {[1, 2, 4, 8].map((v) => (
-                <option key={v} value={v}>
-                  {v}×
-                </option>
-              ))}
-            </select>
-          </label>
-          <h4>Reward · episode {Math.floor(n / 3) + 1}</h4>
-          <Chart reward count={n * rate * 1000} />
-          <button className="primary" onClick={live ? pause : start}>
-            {live ? "Pause" : "Start"} training
-          </button>
-          <button className="outline" onClick={reset}>
-            Reset training
-          </button>
-          <small>Sample trajectories and rewards</small>
-        </aside>
+        <TrainingPanel
+          config={config}
+          update={update}
+          trainer={trainer}
+          result={result}
+          evaluate={evaluate}
+          clear={() => {
+            setTest(undefined);
+            if (config.snapshot) update({ snapshot: undefined });
+            clearTrainer();
+          }}
+          pause={pause}
+          live={live}
+          possible={possible}
+          refresh={refresh}
+        />
       )}
     </div>
   );
