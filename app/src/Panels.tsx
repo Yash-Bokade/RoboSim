@@ -636,7 +636,7 @@ export function Inspector({
                 <p>{links.length} connections</p>
                 {links.map((l) => (
                   <button
-                    className={frame.faults?.includes(l.from) ? "danger" : ""}
+                    className={frame.faultLinks?.includes(l.i) ? "danger" : ""}
                     key={l.i}
                     onClick={() => unlink(l.i)}
                     title="Disconnect"
