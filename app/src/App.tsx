@@ -10,7 +10,10 @@ import {
   ChevronDown,
   CircleHelp,
   CircuitBoard,
-  CloudCheck, UserRound, Sparkles, CloudOff,
+  CloudCheck,
+  UserRound,
+  Sparkles,
+  CloudOff,
   CodeXml,
   Download,
   FolderOpen,
@@ -37,15 +40,12 @@ import {
   catalog,
   component,
   initialItems,
-
   starter,
-
   time,
   type Mode,
   type Item,
   type Project,
   type Point,
-
   type Dialog,
 } from "./lab";
 import type { V3 } from "./models";
@@ -59,10 +59,9 @@ import Wire from "./Wire";
 import Model from "./Model";
 import Dialogs, { goals } from "./Dialogs";
 import { makeProject } from "./templates";
-import { useAutosave,type Workspace } from "./workspace";
+import { useAutosave, type Workspace } from "./workspace";
 import { readShare } from "./cloud";
 import { normalizeMechanics } from "./physics/shaft";
-import { validateProject } from "./projectFile";
 import { useLab } from "./useLab";
 import Assistant from "./ai/Assistant";
 
@@ -74,40 +73,34 @@ const modes = [
   ["Simulate", Activity],
 ] as const;
 const boot = (p: Project): Log[] => {
-  const now=new Date().toTimeString().slice(0,8);
-  return [[now,"Opened "+p.title,"info"],[now,`${p.items.length} components and ${p.links.length} connections loaded`,"ok"]];
+  const now = new Date().toTimeString().slice(0, 8);
+  return [
+    [now, "Opened " + p.title, "info"],
+    [now, `${p.items.length} components and ${p.links.length} connections loaded`, "ok"],
+  ];
 };
-const startProjects = [makeProject(0),makeProject(3),makeProject(4),makeProject(1)];
+const startProjects = [makeProject(0), makeProject(3), makeProject(4), makeProject(5), makeProject(1)];
 function Brand() {
   return (
     <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden>
-      <path
-        d="M16 4v6M3 16v5m26-5v5"
-        stroke="currentColor"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
+      <path d="M16 4v6M3 16v5m26-5v5" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
       <circle cx="16" cy="4.3" r="2.6" fill="currentColor" />
       <rect x="4.5" y="8" width="23" height="19" rx="4" fill="currentColor" />
       <rect x="7.6" y="12.6" width="16.8" height="10.6" rx="4" fill="#1b1b2e" />
-      <path
-        d="M12 16.6v2.6m8-2.6v2.6"
-        stroke="currentColor"
-        strokeWidth="2.7"
-        strokeLinecap="round"
-      />
+      <path d="M12 16.6v2.6m8-2.6v2.6" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" />
     </svg>
   );
 }
-export default function App({initial}:{initial?: Workspace}) {
-  const [projects,setProjects]=useState(initial?.projects??startProjects),
-    [index,setIndex]=useState(initial?.index??0),
-    [awards,setAwards]=useState<string[]>(initial?.awards??[]),
-    doc=projects[index],base=doc;
-  const storage=useAutosave(projects,index,awards);
-  const saving=storage==="Saving…";
-  const saved=storage==="Saved on this device";
-  const milestone=(name:string)=>setAwards(all=>all.includes(name)?all:[...all,name]);
+export default function App({ initial }: { initial?: Workspace }) {
+  const [projects, setProjects] = useState(initial?.projects ?? startProjects),
+    [index, setIndex] = useState(initial?.index ?? 0),
+    [awards, setAwards] = useState<string[]>(initial?.awards ?? []),
+    doc = projects[index],
+    base = doc;
+  const storage = useAutosave(projects, index, awards);
+  const saving = storage === "Saving…";
+  const saved = storage === "Saved on this device";
+  const milestone = (name: string) => setAwards((all) => (all.includes(name) ? all : [...all, name]));
   const [history, H] = useState<Project[]>([]),
     [future, R] = useState<Project[]>([]);
   const [mode, setMode] = useState<Mode>("Build"),
@@ -133,18 +126,29 @@ export default function App({initial}:{initial?: Workspace}) {
   const [guided, guide] = useState(false),
     [ran, setRan] = useState(false),
     [shared, setShared] = useState(false);
-  const {player,seconds,frame,mechanics,run,step,pause,reset,serial,clearSerial,onRange,fault}=useLab(doc,log,N,()=>setRan(true));
+  const {
+    player,
+    seconds,
+    frame,
+    mechanics,
+    run,
+    step,
+    pause,
+    reset,
+    serial,
+    clearSerial,
+    onRange,
+    fault,
+  } = useLab(doc, log, N, () => setRan(true), mode === "Code");
   const build = mode === "Build",
     wire = mode === "Wire",
     code = mode === "Code",
     sim = mode === "Simulate" || mode === "Robotics Lab",
     running = player === "running",
-    info = {error:fault || frame.issues.some(i=>i.startsWith("Short"))};
-  const extras = doc.items.filter(
-    (i) => i.kind === "led" && !initialItems.some((a) => a.id === i.id),
-  );
+    info = { error: fault || frame.issues.some((i) => i.startsWith("Short")) };
+  const extras = doc.items.filter((i) => i.kind === "led" && !initialItems.some((a) => a.id === i.id));
   const progress = [
-      doc.items.some(i=>i.kind==="uno"),
+      doc.items.some((i) => i.kind === "uno"),
       extras.length > 0,
       extras.some((i) =>
         ["Anode", "Cathode"].every((pin, j) =>
@@ -199,12 +203,15 @@ export default function App({initial}:{initial?: Workspace}) {
     };
   }, []);
   function replace(p: Project) {
-    const next=normalizeMechanics(p);
+    const next = normalizeMechanics(p);
     setProjects((all) => all.map((v, i) => (i === index ? next : v)));
     setShared(false);
   }
   function save(p: Project) {
-    if(p.items.length>500 || p.links.length>4000){ N("Limit of 500 parts and 4,000 wires reached.");return }
+    if (p.items.length > 500 || p.links.length > 4000) {
+      N("Limit of 500 parts and 4,000 wires reached.");
+      return;
+    }
     H((h) => [...h.slice(-69), doc]);
     R([]);
     replace(p);
@@ -224,7 +231,7 @@ export default function App({initial}:{initial?: Workspace}) {
     }
   }
   function open(p: Project, i?: number) {
-    p=normalizeMechanics(p);
+    p = normalizeMechanics(p);
     if (i === undefined) {
       setProjects([...projects, p]);
       setIndex(projects.length);
@@ -258,7 +265,7 @@ export default function App({initial}:{initial?: Workspace}) {
       id: kind + "_" + Date.now(),
       kind,
       sku: key,
-      ...(kind==="led"&&guided?{seriesResistance:220}:{}),
+      ...(kind === "led" && guided ? { seriesResistance: 220 } : {}),
       name: part.name + (n ? " " + (n + 1) : ""),
       pos: drop ?? pos,
       rot: [0, 0, 0],
@@ -283,8 +290,7 @@ export default function App({initial}:{initial?: Workspace}) {
     select("");
     log(`${item.name} removed`);
   }
-  const update = (i: Item) =>
-    save({ ...doc, items: doc.items.map((v) => (i.id === v.id ? i : v)) });
+  const update = (i: Item) => save({ ...doc, items: doc.items.map((v) => (i.id === v.id ? i : v)) });
   function duplicate() {
     if (!item) return;
     if (!item.mesh) {
@@ -300,25 +306,29 @@ export default function App({initial}:{initial?: Workspace}) {
     save({ ...doc, items: [...doc.items, copy] });
     select(copy.id);
   }
-  const openRef=useRef(open);
-  openRef.current=open;
-  useEffect(()=>{
-    let version=0;
-    async function read(){
-      const n=++version;
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    let version = 0;
+    async function read() {
+      const n = ++version;
       try {
-        const p=await readShare();
-        if(n!==version || !p)return;
-        const local=validateProject(p);
-        openRef.current({...local,title:(local.title+" · copy").slice(0,120)});
-        window.history.replaceState(null,"",location.pathname+location.search);
+        const p = await readShare();
+        if (n !== version || !p) return;
+        openRef.current({ ...p, title: (p.title + " · copy").slice(0, 120) });
+        window.history.replaceState(null, "", location.pathname + location.search);
         N("Shared copy opened. Review code before pressing Run.");
-      } catch(e) {if(n===version)N(e instanceof Error?e.message:"Cannot open this share")}
+      } catch (e) {
+        if (n === version) N(e instanceof Error ? e.message : "Cannot open this share");
+      }
     }
     void read();
-    window.addEventListener("hashchange",read);
-    return ()=>{++version;window.removeEventListener("hashchange",read)};
-  },[]);
+    window.addEventListener("hashchange", read);
+    return () => {
+      ++version;
+      window.removeEventListener("hashchange", read);
+    };
+  }, []);
   function command(raw: string) {
     const q = raw.trim().toLowerCase();
     if (q === "clear") setLogs([]);
@@ -329,7 +339,10 @@ export default function App({initial}:{initial?: Workspace}) {
     else log("Unknown command — type help for available commands", "warn");
   }
   function action() {
-    if(next===0){open(makeProject(0));guide(true)} else if (next === 1) {
+    if (next === 0) {
+      open(makeProject(0));
+      guide(true);
+    } else if (next === 1) {
       go("Build");
       add("led");
     } else if (next === 2) {
@@ -381,7 +394,9 @@ export default function App({initial}:{initial?: Workspace}) {
   });
   const scene =
     build || code ? (
-      <Scene frame={frame} mechanics={mechanics}
+      <Scene
+        frame={frame}
+        mechanics={mechanics}
         doc={doc}
         selected={selected}
         select={chooseInScene}
@@ -479,7 +494,11 @@ export default function App({initial}:{initial?: Workspace}) {
             )}
           </div>
           <div className="autosave" data-tip={storage} title={storage}>
-            {saved||saving?<CloudCheck size={17} className={saving ? "pulse" : ""} />:<CloudOff size={17} className="danger"/>}
+            {saved || saving ? (
+              <CloudCheck size={17} className={saving ? "pulse" : ""} />
+            ) : (
+              <CloudOff size={17} className="danger" />
+            )}
           </div>
           <i className="divider" />
           <div className="undo-buttons">
@@ -537,12 +556,7 @@ export default function App({initial}:{initial?: Workspace}) {
             </button>
           </div>
           <i />
-          <button
-            className="export"
-            onClick={() => show("Export")}
-            title="Export"
-            aria-label="Export"
-          >
+          <button className="export" onClick={() => show("Export")} title="Export" aria-label="Export">
             <Download size={16} />
             <span>Export</span>
           </button>
@@ -590,10 +604,11 @@ export default function App({initial}:{initial?: Workspace}) {
             </button>
             <button
               className="avatar"
-              aria-label="Account" data-tip="Account and cloud projects"
+              aria-label="Account"
+              data-tip="Account and cloud projects"
               onClick={() => show("Account")}
             >
-              <UserRound size={16}/>
+              <UserRound size={16} />
             </button>
           </nav>
         )}
@@ -622,16 +637,17 @@ export default function App({initial}:{initial?: Workspace}) {
             electrical={wire}
             selected={item}
             favs={favs}
-            favorite={(s) =>
-              favorite((f) => (f.includes(s) ? f.filter((a) => s !== a) : [...f, s]))
-            }
+            favorite={(s) => favorite((f) => (f.includes(s) ? f.filter((a) => s !== a) : [...f, s]))}
             recent={recent}
             hide={() => L(false)}
             explore={() => show("Components")}
           />
         )}
         <main>
-          <ConsolePanel frame={frame} serial={serial} clearSerial={clearSerial}
+          <ConsolePanel
+            frame={frame}
+            serial={serial}
+            clearSerial={clearSerial}
             doc={doc}
             logs={logs}
             clear={() => setLogs([])}
@@ -657,7 +673,8 @@ export default function App({initial}:{initial?: Workspace}) {
                 toggleFocus={() => Z(!focus)}
               />
             ) : wire ? (
-              <Wire frame={frame}
+              <Wire
+                frame={frame}
                 doc={doc}
                 selected={selected}
                 select={select}
@@ -672,8 +689,14 @@ export default function App({initial}:{initial?: Workspace}) {
                 {scene}
               </Code>
             ) : sim ? (
-              <Simulation mechanics={mechanics} doc={doc} save={save} frame={frame} log={log}
-                onProgress={milestone} onRange={onRange}
+              <Simulation
+                mechanics={mechanics}
+                doc={doc}
+                save={save}
+                frame={frame}
+                log={log}
+                onProgress={milestone}
+                onRange={onRange}
                 seconds={seconds}
                 player={player}
                 lab={mode === "Robotics Lab"}
@@ -682,8 +705,17 @@ export default function App({initial}:{initial?: Workspace}) {
                 reset={reset}
               />
             ) : (
-              <Design pcb={mode === "PCB"} key={mode} doc={doc} save={save}
-                done={id=>{go("Build");if(id)chooseInScene(id)}} notify={N} />
+              <Design
+                pcb={mode === "PCB"}
+                key={mode}
+                doc={doc}
+                save={save}
+                done={(id) => {
+                  go("Build");
+                  if (id) chooseInScene(id);
+                }}
+                notify={N}
+              />
             )}
             {build && !right && !focus && (
               <button
@@ -714,7 +746,10 @@ export default function App({initial}:{initial?: Workspace}) {
           </ConsolePanel>
         </main>
         {right && build && !focus && (
-          <Inspector mechanics={mechanics} frame={frame} save={save}
+          <Inspector
+            mechanics={mechanics}
+            frame={frame}
+            save={save}
             key={item?.id}
             doc={doc}
             item={item}
@@ -736,13 +771,15 @@ export default function App({initial}:{initial?: Workspace}) {
       <footer>
         <div className={"status " + (info.error ? "danger" : player === "paused" ? "peach" : "")}>
           <b />
-          {info.error
-            ? "Check project"
-            : player === "running"
-              ? "Running"
-              : player === "paused"
-                ? "Paused"
-                : "Ready"}
+          {!saved && !saving
+            ? "Local save failed"
+            : info.error
+              ? "Check project"
+              : player === "running"
+                ? "Running"
+                : player === "paused"
+                  ? "Paused"
+                  : "Ready"}
         </div>
         <i />
         <button
@@ -762,7 +799,7 @@ export default function App({initial}:{initial?: Workspace}) {
         </button>
         <div className="spacer" />
         <button title="Workspace help" onClick={() => show("Help")}>
-          {frame.issues.length ? frame.issues.length+" circuit warnings" : "Physics lab"}
+          {frame.issues.length ? frame.issues.length + " circuit warnings" : "Physics lab"}
         </button>
         <i />
         <span>
@@ -777,11 +814,32 @@ export default function App({initial}:{initial?: Workspace}) {
         <i />
         <span>Units: mm</span>
       </footer>
-      <Assistant key={index} doc={doc} visible={dialog==="Assistant"} close={()=>show(null)}
-        apply={p=>{reset();save(p);show(null);go("Build");N("Applied changes · Review before running")}}/>
-      {dialog && dialog!=="Assistant" && (
-        <Dialogs awards={awards} imported={id=>{show(null);go("Build");chooseInScene(id);N("Mesh added · Select a motor to mount it")}}
-          learn={()=>{show(null);go("Robotics Lab")}}
+      <Assistant
+        key={index}
+        doc={doc}
+        visible={dialog === "Assistant"}
+        close={() => show(null)}
+        apply={(p) => {
+          reset();
+          save(p);
+          show(null);
+          go("Build");
+          N("Applied changes · Review before running");
+        }}
+      />
+      {dialog && dialog !== "Assistant" && (
+        <Dialogs
+          awards={awards}
+          imported={(id) => {
+            show(null);
+            go("Build");
+            chooseInScene(id);
+            N("Mesh added · Select a motor to mount it");
+          }}
+          learn={() => {
+            show(null);
+            go("Robotics Lab");
+          }}
           key={dialog}
           dialog={dialog}
           show={show}

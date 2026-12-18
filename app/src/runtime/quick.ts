@@ -171,7 +171,9 @@ export function quickEngine(module: QuickJSWASMModule, program: Program): Engine
   let started=false;
   return {
     advance({ms,inputs}) {
-      deadline=performance.now()+150;
+      // The first tick also loads the prelude and compiles user source. Allow
+      // for cold WebAssembly compilation on devices sharing a GPU and CPU.
+      deadline=performance.now()+(started?400:1200);
       if(!started) {
         started=true;
         const cpp=program.language!==2;

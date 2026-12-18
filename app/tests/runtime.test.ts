@@ -6,6 +6,7 @@ import {loadPyodide} from "pyodide";
 import {emulate} from "../src/runtime/emulator";
 import {parseHex, parseUf2, image} from "../src/runtime/firmware";
 import {quickEngine, sketch} from "../src/runtime/quick";
+import {makeProject} from "../src/templates";
 import {starter} from "../src/lab";
 
 test("Arduino and C++ starter delays resume exactly at each simulation boundary", async()=>{
@@ -125,6 +126,13 @@ print(machine.ADC('A0').read_u16(),time.ticks_ms(),board.range_m(),machine.time_
   assert.equal(step(9).D2,5);
   assert.equal(step(10,{A0:5,RANGE_M:1.715,ECHO_D8:1.715}).D2,0);
   assert.equal(serial.at(-1),"65535 10 1.715 10000");
+  py.globals.set("_source",makeProject(5).programs[1]);
+  py.runPython(prelude);
+  assert.ok(step(10,{ECHO_D3:.5}).D5>0);
+  assert.equal(step(70,{ECHO_D3:.2}).D5,0);
+  assert.equal(step(120,{ECHO_D3:.15}).D6,0);
+  assert.equal(step(175,{}).D6,0);
+  assert.equal(serial.at(-1),"No echo. Stopped.");
 });
 
 test("Servo source drives the 5 V adapter, yields in helpers, then releases the pin",async()=>{

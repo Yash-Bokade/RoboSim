@@ -193,11 +193,28 @@ export const parts = [
     "A B",
     "A normally open switch connects its two pins when pressed.",
   ),
-  part("capacitor", "Capacitor", "Basic parts", "Electrolytic capacitor", "8 × 12", "16 V",
-    {Capacitance:"330 µF"}, "+ -", "Observe polarity. Charging and discharging depend on resistance and capacitance."),
-  part("driver", "TB6612FNG", "Actuators", "Dual H-bridge", "20.32 × 20.32", "5 V",
-    {Channels:"2"}, "VM VCC GND STBY PWMA AIN1 AIN2 AO1 AO2 PWMB BIN1 BIN2 BO1 BO2",
-    "Connect VM to motor power and VCC to logic power. Share ground and drive STBY high. Use AIN1 and AIN2 for direction and PWMA for speed."),
+  part(
+    "capacitor",
+    "Capacitor",
+    "Basic parts",
+    "Electrolytic capacitor",
+    "8 × 12",
+    "16 V",
+    { Capacitance: "330 µF" },
+    "+ -",
+    "Observe polarity. Charging and discharging depend on resistance and capacitance.",
+  ),
+  part(
+    "driver",
+    "TB6612FNG",
+    "Actuators",
+    "Dual H-bridge",
+    "20.32 × 20.32",
+    "5 V",
+    { Channels: "2" },
+    "VM VCC GND STBY PWMA AIN1 AIN2 AO1 AO2 PWMB BIN1 BIN2 BO1 BO2",
+    "Connect VM to motor power and VCC to logic power. Share ground and drive STBY high. Use AIN1 and AIN2 for direction and PWMA for speed.",
+  ),
   part(
     "battery",
     "Battery Pack",
@@ -300,7 +317,7 @@ export interface Item {
   scale: number;
   schematic?: Point;
   mesh?: MeshData;
-};
+}
 type Variant = Part & { sku: string };
 export const variants: Variant[] = parts.map((p) => ({ ...p, sku: p.kind.toUpperCase() + "-001" }));
 // Sample E24 series, from 1 ohm to 9.1 megohms.
@@ -352,7 +369,7 @@ export interface Project {
   programs: string[];
   language: number;
   folder: string;
-};
+}
 export const colors = ["#ff647c", "#fac454", "#49a5ff", "#5ce3ae", "#cc91ff", "#f29458"];
 export const initialItems = Object.entries(assembly).map(([id, coords]) => {
   const kind = id.replace(/\d+$/, "");
@@ -360,7 +377,7 @@ export const initialItems = Object.entries(assembly).map(([id, coords]) => {
     id,
     kind,
     name: catalog[kind].name + (id === kind ? "" : ` ${id.slice(-1)}`),
-    ...(kind === "led" ? {seriesResistance:220} : {}),
+    ...(kind === "led" ? { seriesResistance: 220 } : {}),
     pos: coords.map((n) => +(n * 25).toFixed(2)) as V3,
     rot: [0, 0, 0] as V3,
     scale: 1,
@@ -385,11 +402,7 @@ export const initialLinks = [
   const [a, b] = s.split(" ");
   return { from: `uno.${a}`, to: b, color: colors[i % 6] };
 });
-export function project(
-  title = "Warehouse Rover",
-  template = "rover",
-  folder = "Robotics",
-): Project {
+export function project(title = "Warehouse Rover", template = "rover", folder = "Robotics"): Project {
   const items =
     template === "rover"
       ? initialItems
@@ -407,15 +420,7 @@ export function project(
     folder,
   };
 }
-export type Mode =
-  | "Build"
-  | "Model"
-  | "Wire"
-  | "Code"
-  | "Simulate"
-  | "CAD"
-  | "PCB"
-  | "Robotics Lab";
+export type Mode = "Build" | "Model" | "Wire" | "Code" | "Simulate" | "CAD" | "PCB" | "Robotics Lab";
 export type Dialog =
   | "Projects"
   | "New project"
@@ -439,12 +444,13 @@ export const invalid = (l: Link) => {
     (pins.includes("5V") && pins.includes("Cathode"))
   );
 };
-export const partImage = (kind: string) => `/parts/${({ custom:"chassis",driver:"pico",capacitor:"resistor" } as Record<string,string>)[kind] || kind}.webp`;
+export const partImage = (kind: string) =>
+  `/parts/${({ custom: "chassis" } as Record<string, string>)[kind] || kind}.webp`;
 export const desc = (doc: Project, pin: string) => {
   const [id, p] = pin.split(".");
   return `${doc.items.find((a) => a.id === id)?.name} · ${p}`;
 };
 export const time = (n: number) => new Date(n * 1000).toISOString().slice(11, 19);
 export function programInfo(doc: Project) {
-  return {error: doc.programs[doc.language]?.trim() || doc.firmware ? null : "Program is empty"};
+  return { error: doc.programs[doc.language]?.trim() || doc.firmware ? null : "Program is empty" };
 }

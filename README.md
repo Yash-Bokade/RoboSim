@@ -1,6 +1,21 @@
 # RoboSim
 
-A virtual robotics laboratory for students. The first milestone is a 3D component library for designing robots, wiring circuits and testing assemblies.
+Build virtual robots, wire circuits, run programs and test a design in the browser. The [engineering lab](app/README.md) includes the editor, simulation engines, optional personal AI, project storage and sharing.
+
+## Run RoboSim
+
+Use Node.js 24 from the root of this repository.
+
+```sh
+cd app
+npm ci
+npm run build
+npm start
+```
+
+Open [http://localhost:3030](http://localhost:3030). Start with **Projects → Motor pendulum** to test an off-center mass in Earth, Moon and zero gravity. Choose **Obstacle stop → Simulate → Run** to drive two wheels from a controller, ultrasonic sensor and H-bridge. Try **Robotics Lab** for A* fleet navigation and reinforcement learning.
+
+See the [experiments, file formats and simulator limits](app/README.md), [circuit solver](app/src/circuits/README.md), [programming guide](app/src/runtime/README.md) and [server deployment notes](app/server/README.md). No API key is required to build or simulate.
 
 ![RoboSim components rendered from the exported models at a common scale](renders/hardware.png)
 
@@ -50,10 +65,6 @@ node tools/validation/validate.mjs assets examples dist/packages
 
 See the [modeling guide](tools/MODELING.md), [inventory and attribution](catalog/README.md) and [offline viewer tests](tools/review/README.md). The [KiCad catalog license](catalog/LICENSE.txt) accompanies the draft archive. Source links, approximations and applicable licenses are also recorded in each part.json. The hardware render incorporates the Arduino UNO-TH Rev3e layout by Arduino, adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-## Planned lab
-
-The student workspace follows the model review. It will connect mechanical CAD, electronics, PCB design, programming and robotics simulation. Students will be able to save, share, export and remix their projects. The first warehouse mission will ask them to locate and deliver a package.
-
-An optional assistant will propose parts, wiring and code, explain its choices, and preview the build before the student applies one undoable edit. Running code will be separate. Students can bring their own provider key without a RoboSim subscription. The provider may charge for usage. A future paid option will supply AI through RoboSim. The editor and simulator will work without a key.
+## Project references
 
 See the [design brief](docs/figma-make.md) and [AI acceptance scenarios](docs/ai-acceptance.md). Keep API keys, private conversations and student projects out of the source repository.

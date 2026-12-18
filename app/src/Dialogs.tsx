@@ -7,18 +7,17 @@ import {
   Download,
   Folder,
   FolderPlus,
-
   Plus,
   Trophy,
   Upload,
   X,
 } from "lucide-react";
-import {AccountPanel, SharePanel} from "./cloud";
-import {makeProject,templates} from "./templates";
-import {couplersAtRest} from "./physics/coupler";
-import {exportPcb} from "./design/pcb";
-import {ImportPanel} from "./importPanel";
-import {validateProject} from "./projectFile";
+import { AccountPanel, SharePanel } from "./cloud";
+import { makeProject, templates } from "./templates";
+import { couplersAtRest } from "./physics/coupler";
+import { exportPcb } from "./design/pcb";
+import { ImportPanel } from "./importPanel";
+import { validateProject } from "./projectFile";
 import * as T from "three";
 import { buildPart, type V3 } from "./models";
 import { connections, stockHarness } from "./connections";
@@ -38,22 +37,22 @@ import { SearchBox, Specs } from "./Panels";
 import Scene from "./Scene";
 import { meshObject } from "./mesh";
 
-function csvCell(value:string){
-  const safe=/^[\s]*[=+@-]/.test(value)?"'"+value:value;
-  return '"'+safe.replaceAll('"','""')+'"';
+function csvCell(value: string) {
+  const safe = /^[\s]*[=+@-]/.test(value) ? "'" + value : value;
+  return '"' + safe.replaceAll('"', '""') + '"';
 }
 async function download(doc: Project, type: number) {
   let data: BlobPart = JSON.stringify(validateProject(doc)),
     ext = ".robosim.json";
-  if ([1,4,5].includes(type)) {
+  if ([1, 4, 5].includes(type)) {
     const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
     const scene = new T.Scene();
-    const units=type===1?.001:1;
+    const units = type === 1 ? 0.001 : 1;
     for (const item of doc.items) {
       if (item.id === "wire" && !stockHarness(doc)) continue;
       const o = item.mesh ? meshObject(item.mesh) : buildPart(item.id, item.kind);
       delete o.userData.data;
-      o.name = item.name.replace(/[\r\n]/g," ");
+      o.name = item.name.replace(/[\r\n]/g, " ");
       o.position.set(...item.pos).multiplyScalar(units);
       o.scale.setScalar(item.scale * units * 25);
       o.rotation.set(...(item.rot.map(T.MathUtils.degToRad) as V3));
@@ -61,26 +60,32 @@ async function download(doc: Project, type: number) {
     }
     const wires = connections(doc);
     wires.add(couplersAtRest(doc));
-    wires.scale.setScalar(units*25);
+    wires.scale.setScalar(units * 25);
     scene.add(wires);
     scene.updateMatrixWorld(true);
-    if(type===1){
-      data=(await new GLTFExporter().parseAsync(scene,{binary:true})) as ArrayBuffer;
-      ext=".glb";
-    }else if(type===4){
-      const {OBJExporter}=await import("three/examples/jsm/exporters/OBJExporter.js");
-      data=new OBJExporter().parse(scene);ext=".obj";
-    }else{
-      const {STLExporter}=await import("three/examples/jsm/exporters/STLExporter.js");
-      data=new STLExporter().parse(scene,{binary:true}).buffer as ArrayBuffer;ext=".stl";
+    if (type === 1) {
+      data = (await new GLTFExporter().parseAsync(scene, { binary: true })) as ArrayBuffer;
+      ext = ".glb";
+    } else if (type === 4) {
+      const { OBJExporter } = await import("three/examples/jsm/exporters/OBJExporter.js");
+      data = new OBJExporter().parse(scene);
+      ext = ".obj";
+    } else {
+      const { STLExporter } = await import("three/examples/jsm/exporters/STLExporter.js");
+      data = new STLExporter().parse(scene, { binary: true }).buffer as ArrayBuffer;
+      ext = ".stl";
     }
-  }else if(type===2){
-    data=Uint8Array.from(exportPcb(doc)).buffer;ext="-pcb.zip";
-  }else if(type===3){
-    data=doc.programs[doc.language];ext="-"+files[doc.language];
-  }else if(type===6){
-    data="ID,Part,Kind,SKU\r\n"+doc.items.map(i=>[i.id,i.name,i.kind,i.sku||i.kind].map(csvCell).join(",")).join("\r\n");
-    ext="-bom.csv";
+  } else if (type === 2) {
+    data = Uint8Array.from(exportPcb(doc)).buffer;
+    ext = "-pcb.zip";
+  } else if (type === 3) {
+    data = doc.programs[doc.language];
+    ext = "-" + files[doc.language];
+  } else if (type === 6) {
+    data =
+      "ID,Part,Kind,SKU\r\n" +
+      doc.items.map((i) => [i.id, i.name, i.kind, i.sku || i.kind].map(csvCell).join(",")).join("\r\n");
+    ext = "-bom.csv";
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([data]));
@@ -151,7 +156,7 @@ function Explorer({ add }: { add: (s: string) => void }) {
           </select>
         </div>
         <p>
-          {data.length.toLocaleString()} sample variants · {parts.length} base models
+          {data.length.toLocaleString()} part variants · {parts.length} base models
         </p>
         <div className="explorer-grid scroll">
           {data.slice(0, limit).map((p) => (
@@ -177,7 +182,8 @@ function Explorer({ add }: { add: (s: string) => void }) {
           <>
             <Scene
               doc={{
-                ...project(),links:[],
+                ...project(),
+                links: [],
                 items: [
                   {
                     id: "preview",
@@ -238,7 +244,10 @@ export const goals = [
 ];
 
 export default function Dialogs({
-  dialog, awards, imported, learn,
+  dialog,
+  awards,
+  imported,
+  learn,
   show,
   doc,
   projects,
@@ -254,7 +263,10 @@ export default function Dialogs({
   shared,
   save,
 }: {
-  dialog: Dialog; awards:string[]; imported:(id:string)=>void;learn:()=>void;
+  dialog: Dialog;
+  awards: string[];
+  imported: (id: string) => void;
+  learn: () => void;
   show: (d: Dialog) => void;
   doc: Project;
   projects: Project[];
@@ -337,7 +349,8 @@ export default function Dialogs({
               }}
             >
               <input
-                maxLength={120} placeholder="Folder for current project"
+                maxLength={120}
+                placeholder="Folder for current project"
                 value={name}
                 onChange={(e) => N(e.target.value)}
               />
@@ -349,18 +362,11 @@ export default function Dialogs({
             {projects.map((p, i) =>
               (!query || p.title.toLowerCase().includes(query.toLowerCase())) &&
               (folder === "All projects" || p.folder === folder) ? (
-                <button
-                  key={i}
-                  className="tile"
-                  aria-current={p === doc}
-                  onClick={() => open(p, i)}
-                >
+                <button key={i} className="tile" aria-current={p === doc} onClick={() => open(p, i)}>
                   <img
                     alt=""
                     src={partImage(
-                      p.items.some((i) => i.kind === "chassis")
-                        ? "rover"
-                        : p.items[0]?.kind || "bread",
+                      p.items.some((i) => i.kind === "chassis") ? "rover" : p.items[0]?.kind || "bread",
                     )}
                   />
                   <h4>
@@ -378,18 +384,18 @@ export default function Dialogs({
           <h3>Start from a template</h3>
           <div className="dashboard-grid">
             {templates.map((t, i) => (
-              <button
-                key={t}
-                className="outline"
-                onClick={() => open(makeProject(i,t))}
-              >
+              <button key={t} className="outline" onClick={() => open(makeProject(i, t))}>
                 <Plus />
                 {t}
               </button>
             ))}
           </div>
         </div>
-      ) : dialog==="Share" ? <SharePanel doc={doc} shared={shared}/> : dialog==="Account" ? <AccountPanel doc={doc} open={open}/> : (
+      ) : dialog === "Share" ? (
+        <SharePanel doc={doc} shared={shared} />
+      ) : dialog === "Account" ? (
+        <AccountPanel doc={doc} open={open} />
+      ) : (
         <div className="dialog-body scroll">
           {dialog === "New project" && (
             <form
@@ -397,10 +403,7 @@ export default function Dialogs({
                 e.preventDefault();
                 if (name.trim())
                   open(
-                    makeProject(
-                      template,name.trim(),
-                      folder === "All projects" ? "Robotics" : folder,
-                    ),
+                    makeProject(template, name.trim(), folder === "All projects" ? "Robotics" : folder),
                   );
               }}
             >
@@ -472,8 +475,8 @@ export default function Dialogs({
                   try {
                     await download(doc, template);
                     S("Download started");
-                  } catch(e) {
-                    S(e instanceof Error? e.message:"Export failed.");
+                  } catch (e) {
+                    S(e instanceof Error ? e.message : "Export failed.");
                   }
                   B(false);
                 }}
@@ -484,7 +487,9 @@ export default function Dialogs({
               <p>{status}</p>
             </>
           )}
-          {dialog==="Import" && <ImportPanel doc={doc} open={open} save={save} close={close} imported={imported}/>}
+          {dialog === "Import" && (
+            <ImportPanel doc={doc} open={open} save={save} close={close} imported={imported} />
+          )}
           {dialog === "Challenges" && (
             <>
               <div className="mission">
@@ -510,12 +515,22 @@ export default function Dialogs({
               <button className="primary" onClick={guide}>
                 Start guided tutorial <ArrowRight />
               </button>
-              <h3 style={{marginTop:24}}>Warehouse operations</h3>
+              <h3 style={{ marginTop: 24 }}>Warehouse operations</h3>
               <p>Use the Robotics Lab to complete four tasks. Progress stays on this device.</p>
-              {[["pickup","Collect a package"],["delivery","Deliver it to the drop zone"],["fleet","Coordinate a fleet"],["trained","Train a navigation policy"]].map(([id,goal])=>(
-                <div key={id} className={"goal "+(awards.includes(id)?"done":"")}><CircleCheck size={16}/>{goal}</div>
+              {[
+                ["pickup", "Collect a package"],
+                ["delivery", "Deliver it to the drop zone"],
+                ["fleet", "Coordinate a fleet"],
+                ["trained", "Train a navigation policy"],
+              ].map(([id, goal]) => (
+                <div key={id} className={"goal " + (awards.includes(id) ? "done" : "")}>
+                  <CircleCheck size={16} />
+                  {goal}
+                </div>
               ))}
-              <button className="outline" onClick={learn}>Open Robotics Lab <ArrowRight/></button>
+              <button className="outline" onClick={learn}>
+                Open Robotics Lab <ArrowRight />
+              </button>
             </>
           )}
           {dialog === "Settings" && (
@@ -534,7 +549,8 @@ export default function Dialogs({
                 {grid ? "Hide" : "Show"} engineering grid
               </button>
               <p>
-                This browser saves your workspace locally. Use Account to save a private copy on the server. Shared links open a separate copy.
+                This browser saves your workspace locally. Use Account to save a private copy on the
+                server. Shared links open a separate copy.
               </p>
             </>
           )}
@@ -565,8 +581,15 @@ export default function Dialogs({
                 <p key={t}>{t}</p>
               ))}
               <h3>Experiment with a real load</h3>
-              <p>Open Motor pendulum in Projects. Press Run and change gravity, mass and shaft offset in the motor inspector. Import a model or create one in CAD, then attach it to a motor.</p>
-              <p>Wired drive links the controller to an H-bridge. Run code and watch the wheel respond. Electrical and mechanical models are approximations for learning. Inspect shared programs before running them.</p>
+              <p>
+                Open Motor pendulum in Projects. Press Run and change gravity, mass and shaft offset in
+                the motor inspector. Import a model or create one in CAD, then attach it to a motor.
+              </p>
+              <p>
+                Wired drive links the controller to an H-bridge. Open Obstacle stop in Simulate to see a
+                programmed rover brake 20 cm from a barrier. Electrical and mechanical models are
+                approximations for learning. Inspect shared programs before running them.
+              </p>
               <button className="primary" onClick={() => show("Challenges")}>
                 Start a guided challenge
               </button>

@@ -19,7 +19,7 @@ import {
 import { Trainer } from "./learning/training";
 import {
   advance,
-  cast,
+  cast, RADIUS,
   createWorld,
   metricsCsv,
   wheelInputs,
@@ -87,6 +87,9 @@ export function Simulation({
   const update = (patch: Partial<Settings>) =>
     save({ ...doc, warehouse: settings({ ...config, ...patch }) });
   const live = player === "running";
+  const rangeHandler=useRef(onRange);
+  rangeHandler.current=onRange;
+  useEffect(()=>()=>{rangeHandler.current?.(0)},[]);
   const editing = edit && !live;
   useEffect(() => {
     if (live) setEdit(false);
@@ -140,7 +143,7 @@ export function Simulation({
       draw();
     }
     const rover = run.world.robots[0];
-    const metres = cast(run.world, rover, rover.yaw).range * METRES;
+    const metres = Math.max(0,cast(run.world, rover, rover.yaw).range-RADIUS) * METRES;
     if (run.range !== metres) {
       run.range = metres;
       onRange?.(metres);
@@ -181,7 +184,7 @@ export function Simulation({
   const world = run.world,
     rover = world.robots[0];
   const delivered = world.robots.reduce((n, r) => n + r.delivered, 0);
-  const range = cast(world, rover, rover.yaw).range * METRES;
+  const range = Math.max(0,cast(world, rover, rover.yaw).range-RADIUS) * METRES;
   const motorStatus = !axles.length
     ? "Add a motor in Build. Use one for a shared axle or two for steering."
     : axles

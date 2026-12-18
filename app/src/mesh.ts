@@ -3,20 +3,12 @@ import type { V3 } from "./models";
 import type { Item } from "./lab";
 
 // Local mesh coordinates are in millimeters, like the inspector and project file.
-export type MeshData = { vertices: V3[]; faces: number[][]; color: string; faceColors?:string[] };
+export type MeshData = { vertices: V3[]; faces: number[][]; color: string; faceColors?: string[] };
 export const shapes = ["Cube", "Cylinder", "Sphere", "Cone", "Torus", "Plane"] as const;
 export type Shape = (typeof shapes)[number];
 export type EditMode = "Object" | "Face" | "Vertex";
 export type Modeling = { mode: EditMode; index: number; pick: (id: string, index: number) => void };
-export const palette = [
-  "#9b96f4",
-  "#8abafa",
-  "#63cfb1",
-  "#ffc36a",
-  "#f78b91",
-  "#c0c9dc",
-  "#535d76",
-];
+export const palette = ["#9b96f4", "#8abafa", "#63cfb1", "#ffc36a", "#f78b91", "#c0c9dc", "#535d76"];
 const tau = Math.PI * 2;
 const round = (n: number) => +n.toFixed(3);
 export function primitive(name: Shape, color = palette[0]): MeshData {
@@ -26,9 +18,7 @@ export function primitive(name: Shape, color = palette[0]): MeshData {
   function ring(radius: number, y: number, count: number) {
     return Array.from({ length: count }, (_, i) => {
       const a = (i * tau) / count + (count === 4 ? Math.PI / 4 : 0);
-      return (
-        vertices.push([round(radius * Math.cos(a)), round(y), round(-radius * Math.sin(a))]) - 1
-      );
+      return vertices.push([round(radius * Math.cos(a)), round(y), round(-radius * Math.sin(a))]) - 1;
     });
   }
   function bridge(a: number[], b: number[]) {
@@ -77,8 +67,10 @@ export function isMesh(data: MeshData) {
     data.vertices.length <= 120000 &&
     data.vertices.every((v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)) &&
     Array.isArray(data.faces) &&
-    (data.faceColors===undefined || (Array.isArray(data.faceColors) && data.faceColors.length<=data.faces.length &&
-       data.faceColors.every(c=>typeof c==="string" && /^#[0-9a-f]{6}$/i.test(c)))) &&
+    (data.faceColors === undefined ||
+      (Array.isArray(data.faceColors) &&
+        data.faceColors.length <= data.faces.length &&
+        data.faceColors.every((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)))) &&
     data.faces.length > 0 &&
     data.faces.length <= 120000 &&
     data.faces.every(
@@ -143,13 +135,14 @@ export function meshGeometry(mesh: MeshData) {
   });
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
-  if(mesh.faceColors) {
-    const c=new T.Color(),colors=new Float32Array(positions.length);
-    polygons.forEach((face,i)=>{
-      c.set(mesh.faceColors?.[face]??mesh.color);
-      for(let j=0;j<3;j++) c.toArray(colors,i*9+j*3);
+  if (mesh.faceColors) {
+    const c = new T.Color(),
+      colors = new Float32Array(positions.length);
+    polygons.forEach((face, i) => {
+      c.set(mesh.faceColors?.[face] ?? mesh.color);
+      for (let j = 0; j < 3; j++) c.toArray(colors, i * 9 + j * 3);
     });
-    geometry.setAttribute("color",new T.BufferAttribute(colors,3));
+    geometry.setAttribute("color", new T.BufferAttribute(colors, 3));
   }
   geometry.scale(0.04, 0.04, 0.04);
   geometry.computeVertexNormals();
@@ -185,9 +178,7 @@ export function resize(item: Item, axis: number, factor: number) {
     ...item,
     mesh: {
       ...mesh,
-      vertices: mesh.vertices.map(
-        (v) => v.map((n, i) => (axis === i ? round(n * factor) : n)) as V3,
-      ),
+      vertices: mesh.vertices.map((v) => v.map((n, i) => (axis === i ? round(n * factor) : n)) as V3),
     },
   };
 }
