@@ -1,71 +1,114 @@
 .design-mode .training {
-  width:clamp(268px,22vw,316px);
+  width: clamp(268px, 22vw, 316px);
 }
 .design-mode .training h3:not(:first-child) {
-  margin-top:10px;
-  padding-top:15px;
-  border-top:1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
 }
-.design-mode .training label { margin: 8px 0 12px; min-width:0; }
-.design-mode .training .design-row { display:flex; gap:8px; }
-.design-mode .training .design-row label { flex:1; }
+.design-mode .training label {
+  margin: 8px 0 12px;
+  min-width: 0;
+}
+.design-mode .training .design-row {
+  display: flex;
+  gap: 8px;
+}
+.design-mode .training .design-row label {
+  flex: 1;
+}
 .design-mode .design-number span {
-  display:flex;
-  align-items:center;
-  gap:6px;
-  color:var(--muted);
-  font:11px var(--mono);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 11px var(--mono);
 }
 .design-mode .training input[type="number"] {
-  padding:7px 8px;
-  font:13px var(--mono);
+  padding: 7px 8px;
+  font: 13px var(--mono);
 }
-.design-mode .training input[type="color"] { padding:2px; width:38px; height:38px; }
-.design-mode .training p { line-height:1.5; overflow-wrap:anywhere; }
-.design-mode .training .design-error { color:var(--danger); }
-.design-mode .training .design-valid { color:var(--mint); }
-.design-mode .training details {margin-bottom:12px;cursor:pointer;}
-.design-mode .training summary {margin-bottom:8px;}
+.design-mode .training input[type="color"] {
+  padding: 2px;
+  width: 38px;
+  height: 38px;
+}
+.design-mode .training p {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.design-mode .training .design-error {
+  color: var(--danger);
+}
+.design-mode .training .design-valid {
+  color: var(--mint);
+}
+.design-mode .training details {
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.design-mode .training summary {
+  margin-bottom: 8px;
+}
 .design-mode .design-checks {
-  max-height:188px;
-  padding:10px;
-  margin-bottom:10px;
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  background:var(--bg);
+  max-height: 188px;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
 }
-.design-mode .training .design-checks p:last-child {margin-bottom:0;}
+.design-mode .training .design-checks p:last-child {
+  margin-bottom: 0;
+}
 .design-mode .instruction {
-  min-height:30px;
-  margin:0;
-  line-height:1.4;
-  padding:7px 12px;
-  overflow-wrap:anywhere;
-  background:var(--panel);
-  border-top:1px solid var(--line);
+  min-height: 30px;
+  margin: 0;
+  line-height: 1.4;
+  padding: 7px 12px;
+  overflow-wrap: anywhere;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
 }
 .design-mode .design-preview {
-  width:100%;
-  height:100%;
-  cursor:grab;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
 }
-.design-mode .drafting > svg { user-select:none; touch-action:none; }
-.design-mode .design-selectable { cursor:pointer; }
+.design-mode .drafting > svg {
+  user-select: none;
+  touch-action: none;
+}
+.design-mode .design-selectable {
+  cursor: pointer;
+}
 .design-mode .design-zoom {
-  position:absolute;
-  right:14px;
-  bottom:14px;
-  display:flex;
-  align-items:center;
-  gap:4px;
-  padding:4px;
-  border:1px solid #343d54;
-  border-radius:6px;
-  background:var(--panel);
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #343d54;
+  border-radius: 6px;
+  background: var(--panel);
 }
-.design-mode .design-zoom button { width:28px; height:28px; color:var(--dim); }
-.design-mode .design-zoom svg { width:16px; height:16px; }
-.design-mode .design-zoom button:hover { background:var(--raised); border-radius:4px; }
-@media(max-width:850px) {
-  .design-mode .training { width:100%; }
+.design-mode .design-zoom button {
+  width: 28px;
+  height: 28px;
+  color: var(--dim);
+}
+.design-mode .design-zoom svg {
+  width: 16px;
+  height: 16px;
+}
+.design-mode .design-zoom button:hover {
+  background: var(--raised);
+  border-radius: 4px;
+}
+@media (max-width: 850px) {
+  .design-mode .training {
+    width: 100%;
+  }
 }
