@@ -6,7 +6,7 @@ import softwareView from "../softwareView";
 import type { Layout } from "./pcb";
 
 // The same pad positions, copper widths, layer sides and drills used for Gerber export.
-function boardMesh({ board, pads, segments, errors }: Layout) {
+export function boardMesh({ board, pads, segments, errors }: Layout) {
   const stage = new T.Group(),
     { width: w, height: h } = board;
   const contour = new T.Shape();
