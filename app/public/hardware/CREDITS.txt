@@ -1,0 +1,23 @@
+RoboSim hardware gallery
+
+The uno-r3, scout and bench previews include a model adapted from Arduino
+UNO-TH_Rev3e by Arduino, with original stylized geometry and legends.
+https://docs.arduino.cc/hardware/uno-rev3/
+
+The tb6612fng preview shows a model adapted from SparkFun Electronics
+Motor Driver Dual TB6612FNG V11, with original stylized meshes, simplified
+routing and revised silkscreen.
+https://github.com/sparkfun/Motor_Driver-Dual_TB6612FNG
+
+These four renders are distributed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Package family previews (DFN, DIP, MSOP, QFN, QFP, SOIC, SOP, SOT, SSOP,
+TSOT and TSSOP) are illustrative renders of generated package drafts.
+The draft models use symbol and footprint data © 2025 KiCad Community,
+licensed under CC BY-SA 4.0 with the KiCad library exception.
+https://www.kicad.org/libraries/license/
+https://creativecommons.org/licenses/by-sa/4.0/
+
+See tools/hardware_thumbnails.py in the RoboSim repository for details
+on the models used and how to reproduce the renders.
