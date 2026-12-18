@@ -155,8 +155,11 @@ export function quickEngine(module: QuickJSWASMModule, program: Program): Engine
   const vm=module.newContext();
   vm.runtime.setMemoryLimit(16*1024*1024);
   vm.runtime.setMaxStackSize(512*1024);
-  let deadline=0;
-  vm.runtime.setInterruptHandler(()=>performance.now()>deadline);
+  // Count QuickJS VM interrupt polls. A suspended browser worker or a cold
+  // WebAssembly compiler must not consume the student's execution budget.
+  // The host also terminates stalled worker requests independently.
+  let polls=0;
+  vm.runtime.setInterruptHandler(()=>++polls>128);
   function evaluate(text: string) {
     const result=vm.evalCode(text,"student.js",{type:"global"});
     if (result.error) {
@@ -171,9 +174,7 @@ export function quickEngine(module: QuickJSWASMModule, program: Program): Engine
   let started=false;
   return {
     advance({ms,inputs}) {
-      // The first tick also loads the prelude and compiles user source. Allow
-      // for cold WebAssembly compilation on devices sharing a GPU and CPU.
-      deadline=performance.now()+(started?400:1200);
+      polls=0;
       if(!started) {
         started=true;
         const cpp=program.language!==2;

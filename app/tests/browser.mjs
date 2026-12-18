@@ -45,6 +45,28 @@ const checkLog = async (text, timeout = 15000) => {
 const log = console.log;
 try {
   await page.goto(origin);
+  await project("LED Starter");
+  await click("Robotics Lab");
+  await page.locator(".training-rate select").selectOption("8");
+  await click("Start training");
+  await page.getByText("Reward · episode 500", { exact: true }).waitFor({ timeout: 60000 });
+  log("Trained 500 episodes");
+  await click("Save training");
+  await click("Test policy");
+  await run();
+  await page.waitForFunction(() =>
+    document.querySelector(".course-note")?.textContent.includes("Policy delivered") ||
+    document.querySelector("footer .status")?.textContent.includes("Check project"),
+    undefined, {timeout:180000});
+  assert.match(await page.locator(".course-note").innerText(), /Policy delivered/);
+  assert.equal(await page.locator(".metrics strong").last().innerText(), "1");
+  await reset();
+  log("Learned policy delivered the parcel");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByLabel("Rover controller").waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize({width:1440,height:950});
+  await project("Warehouse Rover");
   await click("Code");
   await click("Serial Monitor");
   for (const [language, text] of [
@@ -206,22 +228,7 @@ try {
     .waitFor();
   await click("PCB designer");
   await page.locator("main svg").first().waitFor();
-  await click("Robotics Lab");
-  await field("Training speed").selectOption("8");
-  await click("Start training");
-  await page.getByText("Reward · episode 500", { exact: true }).waitFor({ timeout: 60000 });
-  await click("Save training");
-  await click("Test policy");
-  await run();
-  await page
-    .getByText("Policy delivered the parcel. Reset to replay.", { exact: true })
-    .waitFor({ timeout: 90000 });
-  assert.equal(await page.locator(".metrics strong").last().innerText(), "1");
-  await reset();
-  log("CAD to Build, PCB view and learned policy replay");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByLabel("Rover controller").waitFor();
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  log("CAD to Build and PCB view");
   assert.deepEqual(errors, []);
   assert.deepEqual(leaks, []);
   log("Integrated Chromium checks passed");

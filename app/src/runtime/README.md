@@ -73,4 +73,4 @@ The Pico starts at the image's Thumb reset handler after the boot stage. Firmwar
 
 ## Execution boundaries
 
-Each run gets a new worker. QuickJS has an interrupt deadline and a 16 MiB guest heap limit. Python uses a sandboxed opaque iframe and blob worker with a restrictive network policy. Interpreter assets load from the app on first use. The browser passes only the selected program or firmware and numeric inputs to the worker. A watchdog terminates unresponsive steps. Inspect code and firmware from shared projects before running them.
+Each run gets a new worker. QuickJS has a per-step execution budget and a 16 MiB guest heap limit. Python uses a sandboxed opaque iframe and blob worker with a restrictive network policy. Interpreter assets load from the app on first use. The browser passes only the selected program or firmware and numeric inputs to the worker. A watchdog terminates unresponsive steps. Inspect code and firmware from shared projects before running them.

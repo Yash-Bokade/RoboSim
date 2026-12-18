@@ -25,6 +25,7 @@ export function createRuntime(doc:Project, handlers:Handlers) {
     firmware:doc.firmware
   };
   let running=true, ready=false, busy=false, last=-1;
+  let firstStep=true;
   let pending:Tick|undefined;
   let timeout:ReturnType<typeof setTimeout>;
   let engine:ReturnType<typeof isolatedVM>|undefined;
@@ -43,7 +44,8 @@ export function createRuntime(doc:Project, handlers:Handlers) {
   function flush(){
     if (!running || !pending || !ready || busy) return;
     busy=true;
-    timeout=setTimeout(()=>fail("Program exceeded the time limit. Use a timer, sleep or delay."),2000);
+    timeout=setTimeout(()=>fail("Program exceeded the time limit. Use a timer, sleep or delay."),firstStep?12000:4000);
+    firstStep=false;
     engine!.tick(pending);
     pending=undefined;
   }
