@@ -412,6 +412,44 @@ function setup(
       ctx.restore();
     }
   }
+  // The home-angle artwork has three illuminated lamps baked into it. Cover
+  // just their resin bodies and flanges, back to front, when power falls.
+  function dimLens(id: string, scale: number, brightness: number) {
+    if (brightness >= 1) return;
+    const obj = objs.get(id);
+    if (!obj) return;
+    const [x, y] = project(obj.localToWorld(new T.Vector3(0, 0.56, 0)));
+    const hue = id === "led2" ? 38 : id === "led3" ? 157 : 350;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = 1 - brightness;
+    const resin = ctx.createLinearGradient(-.16, 0, .16, 0);
+    resin.addColorStop(0, `hsl(${hue} 70% 24%)`);
+    resin.addColorStop(.32, `hsl(${hue} 75% 47%)`);
+    resin.addColorStop(.72, `hsl(${hue} 75% 30%)`);
+    resin.addColorStop(1, `hsl(${hue} 80% 16%)`);
+    ctx.fillStyle = resin;
+    ctx.beginPath();
+    ctx.arc(0, -.034, .151, Math.PI, 2 * Math.PI);
+    ctx.lineTo(.151, .14);
+    ctx.lineTo(.17, .16);
+    ctx.ellipse(0, .23, .17, .075, 0, 0, Math.PI);
+    ctx.lineTo(-.17, .16);
+    ctx.lineTo(-.151, .14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0, .16, .165, .064, 0, 0, Math.PI);
+    ctx.strokeStyle = "#ffffff55";
+    ctx.lineWidth = .014;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-.06, -.094, .052, .022, -.7, 0, 2 * Math.PI);
+    ctx.fillStyle = "#ffffff66";
+    ctx.fill();
+    ctx.restore();
+  }
   function draw() {
     frame = 0;
     const { doc, selected, tool, preview, mechanics, frame: signal } = get();
@@ -424,7 +462,7 @@ function setup(
         const emitted = signal.leds[item.id] ?? 0;
         objs.get(item.id)?.traverse(node => {
           if (node instanceof T.Mesh && node.material.emissive?.getHex()) {
-            node.material.emissiveIntensity = .04 + emitted * (node.material.transparent ? .9 : 2);
+            node.material.emissiveIntensity = emitted * (node.material.transparent ? .9 : 2);
           }
         });
       }
@@ -474,6 +512,7 @@ function setup(
         width = homeWidth * s;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(art, x - width / 2, y - (width * 5) / 12, width, (width * 5) / 6);
+      for (const id of ["led3", "led2", "led"]) dimLens(id, s, signal?.leds[id] ?? 0);
     }
     if (!cached || doc.items.length !== initialItems.length || leads.children.length) {
       if (pristine && !art.complete) {
@@ -500,16 +539,16 @@ function setup(
         const obj = objs.get(item.id);
         if (!obj) continue;
         const emitted = T.MathUtils.clamp(signal.leds[item.id] ?? 0,0,1);
-        if (emitted <= 0 && !cached) continue;
+        if (emitted <= 0) continue;
         const [x, y] = project(obj.localToWorld(new T.Vector3(0, 0.56, 0)));
         const col = item.id === "led2" ? "255,193,29" : item.id === "led3" ? "0,255,97" : "255,24,57";
         const radius = s * item.scale * .59;
         const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-        glow.addColorStop(0, emitted ? "white" : "#2d1727");
-        glow.addColorStop(.29, emitted ? 'rgba(' + col + ',.95)' : "#190d1ede");
-        glow.addColorStop(1, emitted ? 'rgba(' + col + ',0)' : "#190d1e00");
+        glow.addColorStop(0, "white");
+        glow.addColorStop(.29, `rgba(${col},.95)`);
+        glow.addColorStop(1, `rgba(${col},0)`);
         ctx.save();
-        ctx.globalAlpha = emitted ? Math.sqrt(emitted) : 1;
+        ctx.globalAlpha = Math.sqrt(emitted);
         ctx.fillStyle = glow;
         ctx.fillRect(x-radius, y-radius, 2*radius, 2*radius);
         ctx.restore();
