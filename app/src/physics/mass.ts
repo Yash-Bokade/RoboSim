@@ -1,4 +1,5 @@
 import { Box3, Vector3 } from "three";
+import { modelBounds } from "../gallery/assemblyGeometry";
 import type { MeshData } from "../mesh";
 import type { Item } from "../lab";
 import type { V3 } from "../models";
@@ -124,12 +125,15 @@ export function massProperties(item: Item): MassProperties {
     cache.set(item.mesh, result);
     return result;
   }
-  const [center,size] = envelopes[item.kind] ?? [[0,0,0],[20,20,20]];
+  const shape = item.modelId && modelBounds(item.modelId);
+  const [center,size] = shape ? [shape.center,shape.size] : envelopes[item.kind] ?? [[0,0,0],[20,20,20]];
   const half = new Vector3(...size).multiplyScalar(.5);
   const result = envelope(new Box3().setFromCenterAndSize(new Vector3(...center),new Vector3(...size)));
   if (item.kind === "wheel") {
     result.model = "cylinder";
-    result.covariance[1] = result.covariance[2] = half.y * half.y / 4;
+    // The loose TT wheel is Y-up, while the assembled tires have X axles.
+    const radial = item.modelId === "tt-wheel" ? 0 : 1;
+    result.covariance[radial] = result.covariance[2] = half.z * half.z / 4;
   }
   return result;
 }
