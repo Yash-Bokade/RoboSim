@@ -501,6 +501,7 @@ function servo(g: T.Group) {
   cyl(g, blue, -0.297, 1.467, 0, 0.42, 0.303);
   cyl(g, white, -0.297, 1.692, 0, 0.196, 0.2);
   const horn = group(g, -0.297, 1.835);
+  horn.name = "rotorHorn";
   horn.rotation.y = 0.44;
   box(horn, white, 0, 0, 0, 2.18, 0.138, 0.209, 0.054);
   screw(horn, 0, 0.083, 0);
@@ -523,6 +524,7 @@ function motor(g: T.Group) {
   cyl(g, black, -1.623, 0, 0, 0.393, 0.14, 32, "x");
   cyl(g, white, 0.413, 0, 0.49, 0.23, 0.28, 32, "z");
   box(g, white, 0.413, 0, 0.76, 0.26, 0.256, 0.38, 0.076);
+  g.children[g.children.length-1].name = "rotorShaft";
   for (const x of [-0.49, 0.176, 0.667]) cyl(g, metal, x, 0.214, 0.434, 0.068, 0.051, 12, "z");
 }
 function jump(g: T.Group, c: number, p: V3[]) {
@@ -646,6 +648,19 @@ export function partModel(id: string, on = true) {
           24,
           "x",
         );
+      break;
+    case "capacitor":
+      cyl(g, 0x24549b, 0,.24,0,.16,.48,32);
+      cyl(g, metal, 0,.486,0,.149,.015,32);
+      box(g, 0xcbddfe, .148,.24,0,.026,.41,.12);
+      for(const x of [-.07,.07]) cyl(g,metal,x,-.10,0,.012,.2,12);
+      break;
+    case "driver":
+      box(g, 0xb52539,0,0,0,.813,.064,.813,.024);
+      chip(g,0,.059,0,.216,.405,24);
+      for(const x of [-.355,.355]) for(let i=0;i<8;i++)
+        ring(g,brass,x,.035,(i-3.5)*.1016,.029,.01,"y");
+      label(g,"TB6612",0,.039,.304,.426,.074);
       break;
     case "battery":
       for (const s of [-1, 1]) {

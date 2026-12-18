@@ -3,7 +3,7 @@ import type { V3 } from "./models";
 import type { Item } from "./lab";
 
 // Local mesh coordinates are in millimeters, like the inspector and project file.
-export type MeshData = { vertices: V3[]; faces: number[][]; color: string };
+export type MeshData = { vertices: V3[]; faces: number[][]; color: string; faceColors?:string[] };
 export const shapes = ["Cube", "Cylinder", "Sphere", "Cone", "Torus", "Plane"] as const;
 export type Shape = (typeof shapes)[number];
 export type EditMode = "Object" | "Face" | "Vertex";
@@ -74,11 +74,13 @@ export function isMesh(data: MeshData) {
     /^#[0-9a-f]{6}$/i.test(data.color) &&
     Array.isArray(data.vertices) &&
     data.vertices.length > 2 &&
-    data.vertices.length <= 16000 &&
+    data.vertices.length <= 120000 &&
     data.vertices.every((v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)) &&
     Array.isArray(data.faces) &&
+    (data.faceColors===undefined || (Array.isArray(data.faceColors) && data.faceColors.length<=data.faces.length &&
+       data.faceColors.every(c=>typeof c==="string" && /^#[0-9a-f]{6}$/i.test(c)))) &&
     data.faces.length > 0 &&
-    data.faces.length <= 16000 &&
+    data.faces.length <= 120000 &&
     data.faces.every(
       (f) =>
         Array.isArray(f) &&
@@ -141,6 +143,14 @@ export function meshGeometry(mesh: MeshData) {
   });
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  if(mesh.faceColors) {
+    const c=new T.Color(),colors=new Float32Array(positions.length);
+    polygons.forEach((face,i)=>{
+      c.set(mesh.faceColors?.[face]??mesh.color);
+      for(let j=0;j<3;j++) c.toArray(colors,i*9+j*3);
+    });
+    geometry.setAttribute("color",new T.BufferAttribute(colors,3));
+  }
   geometry.scale(0.04, 0.04, 0.04);
   geometry.computeVertexNormals();
   geometry.userData.polygons = polygons;
@@ -151,7 +161,8 @@ export function meshObject(data: MeshData) {
     mesh = new T.Mesh(
       meshGeometry(data),
       new T.MeshStandardMaterial({
-        color: data.color,
+        color: data.faceColors ? "#ffffff" : data.color,
+        vertexColors: !!data.faceColors,
         roughness: 0.57,
         metalness: 0.12,
         side: T.DoubleSide,

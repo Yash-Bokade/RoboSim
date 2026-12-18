@@ -360,7 +360,7 @@ export default function Model({ doc, selected, select, save, done, focus, ...vie
                   key={c}
                   aria-label={"Material " + c}
                   style={{ background: c }}
-                  onClick={() => update({ ...item, mesh: { ...mesh, color: c } })}
+                  onClick={() => update({ ...item, mesh: { ...mesh, faceColors:undefined, color: c } })}
                 >
                   {mesh.color === c && <Check size={15} />}
                 </button>
@@ -369,7 +369,7 @@ export default function Model({ doc, selected, select, save, done, focus, ...vie
                 type="color"
                 aria-label="Custom color"
                 value={mesh.color}
-                onChange={(e) => update({ ...item, mesh: { ...mesh, color: e.target.value } })}
+                onChange={(e) => update({ ...item, mesh: { ...mesh, faceColors:undefined, color: e.target.value } })}
               />
             </div>
           </Fold>

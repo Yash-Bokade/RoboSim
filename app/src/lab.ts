@@ -125,7 +125,7 @@ export const parts = [
     "2 V",
     { "Forward current": "20 mA", Color: "Red", Wavelength: "625 nm" },
     "Anode Cathode",
-    "Connect the anode to D13 and the cathode to GND. This prototype includes a virtual 220 Ω series resistor.",
+    "Connect the anode to D13 and the cathode to GND. Use a series resistor. The rover’s starter LEDs have 220 Ω protection.",
   ),
   part(
     "resistor",
@@ -193,6 +193,11 @@ export const parts = [
     "A B",
     "A normally open switch connects its two pins when pressed.",
   ),
+  part("capacitor", "Capacitor", "Basic parts", "Electrolytic capacitor", "8 × 12", "16 V",
+    {Capacitance:"330 µF"}, "+ -", "Observe polarity. Charging and discharging depend on resistance and capacitance."),
+  part("driver", "TB6612FNG", "Actuators", "Dual H-bridge", "20.32 × 20.32", "5 V",
+    {Channels:"2"}, "VM VCC GND STBY PWMA AIN1 AIN2 AO1 AO2 PWMB BIN1 BIN2 BO1 BO2",
+    "Connect VM to motor power and VCC to logic power. Share ground and drive STBY high. Use AIN1 and AIN2 for direction and PWMA for speed."),
   part(
     "battery",
     "Battery Pack",
@@ -355,6 +360,7 @@ export const initialItems = Object.entries(assembly).map(([id, coords]) => {
     id,
     kind,
     name: catalog[kind].name + (id === kind ? "" : ` ${id.slice(-1)}`),
+    ...(kind === "led" ? {seriesResistance:220} : {}),
     pos: coords.map((n) => +(n * 25).toFixed(2)) as V3,
     rot: [0, 0, 0] as V3,
     scale: 1,
@@ -420,6 +426,8 @@ export type Dialog =
   | "Share"
   | "Settings"
   | "Help"
+  | "Account"
+  | "Assistant"
   | "Learn"
   | null;
 export type Player = "ready" | "running" | "paused";
@@ -431,33 +439,12 @@ export const invalid = (l: Link) => {
     (pins.includes("5V") && pins.includes("Cathode"))
   );
 };
-export const partImage = (kind: string) => `/parts/${kind === "custom" ? "chassis" : kind}.webp`;
+export const partImage = (kind: string) => `/parts/${({ custom:"chassis",driver:"pico",capacitor:"resistor" } as Record<string,string>)[kind] || kind}.webp`;
 export const desc = (doc: Project, pin: string) => {
   const [id, p] = pin.split(".");
   return `${doc.items.find((a) => a.id === id)?.name} · ${p}`;
 };
 export const time = (n: number) => new Date(n * 1000).toISOString().slice(11, 19);
 export function programInfo(doc: Project) {
-  const code = doc.programs[doc.language];
-  const rate = Number(
-    code.match(/(?:delay\(|setInterval\([\s\S]*?},\s*)(\d+)/)?.[1] ||
-      Number(code.match(/sleep\(([.\d]+)/)?.[1] || 0.5) * 1000,
-  );
-  const error =
-    code.match(/{/g)?.length !== code.match(/}/g)?.length ||
-    code.match(/\(/g)?.length !== code.match(/\)/g)?.length
-      ? "Unmatched bracket in " + files[doc.language]
-      : !code.trim()
-        ? "Program is empty"
-        : doc.links.some(invalid)
-          ? "Wiring conflict — check highlighted pins"
-          : null;
-  return {
-    rate: Math.max(100, rate),
-    error,
-    message:
-      code.match(/(?:print(?:ln)?|log)\(["'](.*?)["']/)?.[1] || "Running " + files[doc.language],
-    blink: /HIGH|\.on\(|toggle/.test(code),
-    steady: !/LOW|\.off\(|toggle/.test(code),
-  };
+  return {error: doc.programs[doc.language]?.trim() || doc.firmware ? null : "Program is empty"};
 }

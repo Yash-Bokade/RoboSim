@@ -7,13 +7,18 @@ import {
   Download,
   Folder,
   FolderPlus,
-  Link2,
+
   Plus,
   Trophy,
   Upload,
   X,
 } from "lucide-react";
-import { strToU8, strFromU8, zlibSync, unzlibSync, zipSync } from "fflate";
+import {AccountPanel, SharePanel} from "./cloud";
+import {makeProject,templates} from "./templates";
+import {couplersAtRest} from "./physics/coupler";
+import {exportPcb} from "./design/pcb";
+import {ImportPanel} from "./importPanel";
+import {validateProject} from "./projectFile";
 import * as T from "three";
 import { buildPart, type V3 } from "./models";
 import { connections, stockHarness } from "./connections";
@@ -31,95 +36,51 @@ import {
 } from "./lab";
 import { SearchBox, Specs } from "./Panels";
 import Scene from "./Scene";
-import { isMesh, meshObject } from "./mesh";
+import { meshObject } from "./mesh";
 
-function validate(v: Project) {
-  const point = (p?: { x: number; y: number }) =>
-    p === undefined || (!!p && Number.isFinite(p.x) && Number.isFinite(p.y));
-  if (
-    typeof v?.title !== "string" ||
-    !v.title.trim() ||
-    !Array.isArray(v.items) ||
-    v.items.length > 150 ||
-    !v.items.every(
-      (i) =>
-        typeof i.id === "string" &&
-        typeof i.name === "string" &&
-        Object.hasOwn(catalog, i.kind) &&
-        point(i.schematic) &&
-        (i.kind === "custom" ? !!i.mesh && isMesh(i.mesh) : !i.mesh) &&
-        [i.rot, i.pos].every(
-          (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite),
-        ) &&
-        Number.isFinite(i.scale),
-    ) ||
-    !Array.isArray(v.programs) ||
-    v.programs.length !== 4 ||
-    !v.programs.every((t) => typeof t === "string") ||
-    !files[v.language] ||
-    !Array.isArray(v.links) ||
-    !v.links.every(
-      (l) => point(l.bend) && [l.from, l.to, l.color].every((k) => typeof k === "string"),
-    ) ||
-    typeof v.folder !== "string"
-  )
-    throw Error("Unsupported project format");
-  return v;
-}
-export function fromLink() {
-  try {
-    const hash = location.hash;
-    if (hash.startsWith("#robo="))
-      return validate(
-        JSON.parse(
-          strFromU8(unzlibSync(Uint8Array.from(atob(hash.slice(6)), (c) => c.charCodeAt(0)))),
-        ),
-      );
-  } catch {
-    return null;
-  }
-}
-function link(doc: Project) {
-  return (
-    location.href.split("#")[0] +
-    "#robo=" +
-    btoa(Array.from(zlibSync(strToU8(JSON.stringify(doc))), (c) => String.fromCharCode(c)).join(""))
-  );
+function csvCell(value:string){
+  const safe=/^[\s]*[=+@-]/.test(value)?"'"+value:value;
+  return '"'+safe.replaceAll('"','""')+'"';
 }
 async function download(doc: Project, type: number) {
-  let data: BlobPart = JSON.stringify(doc, null, 2),
+  let data: BlobPart = JSON.stringify(validateProject(doc)),
     ext = ".robosim.json";
-  if (type === 1) {
+  if ([1,4,5].includes(type)) {
     const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
     const scene = new T.Scene();
+    const units=type===1?.001:1;
     for (const item of doc.items) {
       if (item.id === "wire" && !stockHarness(doc)) continue;
       const o = item.mesh ? meshObject(item.mesh) : buildPart(item.id, item.kind);
-      o.name = item.name;
-      o.position.set(...item.pos).multiplyScalar(0.001);
-      o.scale.setScalar(item.scale * 0.025);
+      delete o.userData.data;
+      o.name = item.name.replace(/[\r\n]/g," ");
+      o.position.set(...item.pos).multiplyScalar(units);
+      o.scale.setScalar(item.scale * units * 25);
       o.rotation.set(...(item.rot.map(T.MathUtils.degToRad) as V3));
       scene.add(o);
     }
     const wires = connections(doc);
-    wires.scale.setScalar(0.025);
+    wires.add(couplersAtRest(doc));
+    wires.scale.setScalar(units*25);
     scene.add(wires);
-    data = (await new GLTFExporter().parseAsync(scene, { binary: true })) as ArrayBuffer;
-    ext = ".glb";
-  }
-  if (type === 2) {
-    data = zipSync({
-      "README.txt": strToU8("Illustrative RoboSim PCB output only. Not for fabrication."),
-      "sample.gbr": strToU8(
-        "G04 RoboSim sample*\n%FSLAX24Y24*%\n%MOMM*%\n%ADD10C,0.25*%\nD10*\nX10000Y10000D02*\nX30000Y30000D01*\nM02*",
-      ),
-      "bom.csv": strToU8("Part,Type\n" + doc.items.map((i) => `${i.name},${i.kind}`).join("\n")),
-    }).slice().buffer;
-    ext = "-pcb-sample.zip";
-  }
-  if (type === 3) {
-    data = doc.programs[doc.language];
-    ext = "-" + files[doc.language];
+    scene.updateMatrixWorld(true);
+    if(type===1){
+      data=(await new GLTFExporter().parseAsync(scene,{binary:true})) as ArrayBuffer;
+      ext=".glb";
+    }else if(type===4){
+      const {OBJExporter}=await import("three/examples/jsm/exporters/OBJExporter.js");
+      data=new OBJExporter().parse(scene);ext=".obj";
+    }else{
+      const {STLExporter}=await import("three/examples/jsm/exporters/STLExporter.js");
+      data=new STLExporter().parse(scene,{binary:true}).buffer as ArrayBuffer;ext=".stl";
+    }
+  }else if(type===2){
+    data=Uint8Array.from(exportPcb(doc)).buffer;ext="-pcb.zip";
+  }else if(type===3){
+    data=doc.programs[doc.language];ext="-"+files[doc.language];
+  }else if(type===6){
+    data="ID,Part,Kind,SKU\r\n"+doc.items.map(i=>[i.id,i.name,i.kind,i.sku||i.kind].map(csvCell).join(",")).join("\r\n");
+    ext="-bom.csv";
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([data]));
@@ -216,7 +177,7 @@ function Explorer({ add }: { add: (s: string) => void }) {
           <>
             <Scene
               doc={{
-                ...project(),
+                ...project(),links:[],
                 items: [
                   {
                     id: "preview",
@@ -275,9 +236,9 @@ export const goals = [
   "Run the simulation",
   "Share the project link",
 ];
-const templates = ["Warehouse Rover", "LED Starter", "Blank project"];
+
 export default function Dialogs({
-  dialog,
+  dialog, awards, imported, learn,
   show,
   doc,
   projects,
@@ -293,7 +254,7 @@ export default function Dialogs({
   shared,
   save,
 }: {
-  dialog: Dialog;
+  dialog: Dialog; awards:string[]; imported:(id:string)=>void;learn:()=>void;
   show: (d: Dialog) => void;
   doc: Project;
   projects: Project[];
@@ -316,11 +277,9 @@ export default function Dialogs({
     [status, S] = useState(""),
     [busy, B] = useState(false),
     [addFolder, AF] = useState(false);
-  const input = useRef<HTMLInputElement>(null),
-    close = () => show(null);
+  const close = () => show(null);
   if (!dialog) return null;
-  const url = dialog === "Share" ? link(doc) : "",
-    folders = [...new Set(projects.map((p) => p.folder))];
+  const folders = [...new Set(projects.map((p) => p.folder))];
   const count = progress.filter(Boolean).length;
   const titles: Record<string, string> = {
     Projects: "My projects",
@@ -378,7 +337,7 @@ export default function Dialogs({
               }}
             >
               <input
-                placeholder="Folder for current project"
+                maxLength={120} placeholder="Folder for current project"
                 value={name}
                 onChange={(e) => N(e.target.value)}
               />
@@ -422,7 +381,7 @@ export default function Dialogs({
               <button
                 key={t}
                 className="outline"
-                onClick={() => open(project(t, ["rover", "starter", "empty"][i]))}
+                onClick={() => open(makeProject(i,t))}
               >
                 <Plus />
                 {t}
@@ -430,7 +389,7 @@ export default function Dialogs({
             ))}
           </div>
         </div>
-      ) : (
+      ) : dialog==="Share" ? <SharePanel doc={doc} shared={shared}/> : dialog==="Account" ? <AccountPanel doc={doc} open={open}/> : (
         <div className="dialog-body scroll">
           {dialog === "New project" && (
             <form
@@ -438,9 +397,8 @@ export default function Dialogs({
                 e.preventDefault();
                 if (name.trim())
                   open(
-                    project(
-                      name.trim(),
-                      ["rover", "starter", "empty"][template],
+                    makeProject(
+                      template,name.trim(),
                       folder === "All projects" ? "Robotics" : folder,
                     ),
                   );
@@ -479,39 +437,7 @@ export default function Dialogs({
               </button>
             </form>
           )}
-          {dialog === "Share" && (
-            <>
-              <h3>{doc.title}</h3>
-              <p>
-                Anyone with this link can open an editable copy of this snapshot in RoboSim. The
-                data is included in the link, not uploaded to a server.
-              </p>
-              <label>
-                Project link
-                <input readOnly value={url} ref={input} onFocus={(e) => e.target.select()} />
-              </label>
-              <button
-                className="primary"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(url);
-                    S("Link copied");
-                  } catch {
-                    input.current?.select();
-                    S(
-                      document.execCommand("copy")
-                        ? "Link copied"
-                        : "Link selected — press Ctrl/Cmd + C to copy",
-                    );
-                  }
-                  shared();
-                }}
-              >
-                {status ? <Check /> : <Link2 />}
-                {status || "Copy link"}
-              </button>
-            </>
-          )}
+
           {dialog === "Export" && (
             <>
               <p>
@@ -520,8 +446,11 @@ export default function Dialogs({
               {[
                 "Editable RoboSim project · JSON",
                 "3D assembly · GLB",
-                "PCB sample · Gerber + BOM",
+                "PCB · Gerber, drill and BOM",
                 "Source code · " + files[doc.language],
+                "3D assembly · OBJ (mm)",
+                "3D assembly · STL (mm)",
+                "Parts list · CSV",
               ].map((t, i) => (
                 <button
                   key={t}
@@ -533,7 +462,7 @@ export default function Dialogs({
                 </button>
               ))}
               {template === 2 && (
-                <p className="peach">Illustrative files only. Not for fabrication.</p>
+                <p className="peach">Check design rules and review footprints before fabrication.</p>
               )}
               <button
                 className="primary"
@@ -543,8 +472,8 @@ export default function Dialogs({
                   try {
                     await download(doc, template);
                     S("Download started");
-                  } catch {
-                    S("Export failed. Please try another format.");
+                  } catch(e) {
+                    S(e instanceof Error? e.message:"Export failed.");
                   }
                   B(false);
                 }}
@@ -555,38 +484,7 @@ export default function Dialogs({
               <p>{status}</p>
             </>
           )}
-          {dialog === "Import" && (
-            <>
-              <p>
-                Open an editable RoboSim JSON project or import source code into the current
-                workspace.
-              </p>
-              <input
-                type="file"
-                accept=".json,.js,.ino,.py,.cpp,.c"
-                onChange={async (e) => {
-                  const f = e.target.files?.[0];
-                  if (!f) return;
-                  try {
-                    const text = await f.text();
-                    if (f.name.endsWith(".json")) open(validate(JSON.parse(text)));
-                    else {
-                      const language = files.findIndex(
-                        (t) => t.split(".")[1] === f.name.split(".").pop(),
-                      );
-                      const programs = [...doc.programs];
-                      programs[language < 0 ? 3 : language] = text;
-                      save({ ...doc, programs, language: language < 0 ? 3 : language });
-                      close();
-                    }
-                  } catch {
-                    S("Cannot open this file. Choose a valid RoboSim project.");
-                  }
-                }}
-              />
-              <p className="danger">{status}</p>
-            </>
-          )}
+          {dialog==="Import" && <ImportPanel doc={doc} open={open} save={save} close={close} imported={imported}/>}
           {dialog === "Challenges" && (
             <>
               <div className="mission">
@@ -612,6 +510,12 @@ export default function Dialogs({
               <button className="primary" onClick={guide}>
                 Start guided tutorial <ArrowRight />
               </button>
+              <h3 style={{marginTop:24}}>Warehouse operations</h3>
+              <p>Use the Robotics Lab to complete four tasks. Progress stays on this device.</p>
+              {[["pickup","Collect a package"],["delivery","Deliver it to the drop zone"],["fleet","Coordinate a fleet"],["trained","Train a navigation policy"]].map(([id,goal])=>(
+                <div key={id} className={"goal "+(awards.includes(id)?"done":"")}><CircleCheck size={16}/>{goal}</div>
+              ))}
+              <button className="outline" onClick={learn}>Open Robotics Lab <ArrowRight/></button>
             </>
           )}
           {dialog === "Settings" && (
@@ -630,8 +534,7 @@ export default function Dialogs({
                 {grid ? "Hide" : "Show"} engineering grid
               </button>
               <p>
-                Projects autosave in this workspace session. Export a project or copy a snapshot
-                link before reloading.
+                This browser saves your workspace locally. Use Account to save a private copy on the server. Shared links open a separate copy.
               </p>
             </>
           )}
@@ -661,12 +564,9 @@ export default function Dialogs({
               ].map((t) => (
                 <p key={t}>{t}</p>
               ))}
-              <h3>Prototype simulation</h3>
-              <p>
-                RoboSim previews LED states, delays and serial messages from the active example. It
-                does not compile or execute code. Warehouse data, design checks and training results
-                are illustrative.
-              </p>
+              <h3>Experiment with a real load</h3>
+              <p>Open Motor pendulum in Projects. Press Run and change gravity, mass and shaft offset in the motor inspector. Import a model or create one in CAD, then attach it to a motor.</p>
+              <p>Wired drive links the controller to an H-bridge. Run code and watch the wheel respond. Electrical and mechanical models are approximations for learning. Inspect shared programs before running them.</p>
               <button className="primary" onClick={() => show("Challenges")}>
                 Start a guided challenge
               </button>
