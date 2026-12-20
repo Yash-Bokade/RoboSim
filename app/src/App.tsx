@@ -596,7 +596,7 @@ export default function App({ initial }: { initial?: Workspace }) {
           </button>
         </div>
       </header>
-      {!focus && <GalleryBar key={index} doc={doc} show={show} open={open}/>}
+      {!focus && <GalleryBar key={"lesson-"+index} doc={doc} show={show} open={open}/>}
       {guided && (
         <div className="guided">
           <GraduationCap size={17} />

@@ -40,6 +40,7 @@ const ready = async (root = page) => {
 };
 const checkProject = async name => {
   await page.waitForFunction(title => document.querySelector('[aria-label="Project name"]')?.value === title, name);
+  assert.equal(await page.locator(".gallery-bar").count(),1);
   await ready();
 };
 const capture = async name => {
