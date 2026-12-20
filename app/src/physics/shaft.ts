@@ -1,6 +1,8 @@
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Item, Project } from "../lab";
 import type { V3 } from "../models";
+import { defaultDrive } from "./defaultDrive";
+export { defaultDrive };
 import { massProperties, radiusSquared, type MassProperties } from "./mass";
 
 declare module "../lab" {
@@ -33,18 +35,6 @@ const rotation = ([x,y,z]: V3) => new Quaternion().setFromEuler(new Euler(x*radi
 export function angles(q: Quaternion): V3 {
   const {x,y,z} = new Euler().setFromQuaternion(q);
   return [x/radians,y/radians,z/radians];
-}
-
-export function defaultDrive(motor: Item): Drive {
-  const servo = motor.kind === "servo";
-  return {
-    profile: servo ? "servo" : "dc", source: "manual",
-    mass: 50, torque: servo ? .176 : .12, rpm: servo ? 50 : 200,
-    power: 55, target: 45, damping: .2,
-    pivot: servo ? [-7.425,45.875,0] : [10.325,0,23.75],
-    axis: servo ? [0,1,0] : [0,0,1],
-    offset:[0,0,0], orientation:[0,0,0], com:[0,0,0],
-  };
 }
 
 export const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
@@ -147,22 +137,27 @@ export function canAttach(doc: Project, motor: Item, load: Item) {
     !driverOf(doc,motor.id) && !load.motor?.loadId && !driverOf(doc,load.id);
 }
 
-/** Align the wheel's local X axle with the shaft. Seat the closest face at the shaft tip. */
+/** Align the wheel's local axle with the shaft. Seat the closest face at the shaft tip. */
 export function attach(doc: Project, motorId: string, loadId: string): Project {
   const motor = doc.items.find(i => i.id === motorId), load = doc.items.find(i => i.id === loadId);
   if (!motor || !load || !canAttach(doc,motor,load)) return doc;
   const drive = driveOf(motor);
   const axis = vec(drive.axis).normalize();
+  // Scout uses a common positive direction for rolling forward, but its
+  // left shaft's mounting face points outboard in the opposite direction.
+  const face = axis.clone().multiplyScalar(motor.modelId === "scout:left" ? -1 : 1);
+  const axle = load.modelId === "tt-wheel" ? new Vector3(0,1,0) : new Vector3(1,0,0);
   const q = load.kind === "wheel"
-    ? new Quaternion().setFromUnitVectors(new Vector3(1,0,0),axis)
+    ? new Quaternion().setFromUnitVectors(axle, load.modelId === "tt-wheel" ? face : axis)
     : rotation(motor.rot).invert().multiply(rotation(load.rot));
   const normal = axis.clone().applyQuaternion(q.clone().invert());
   const half = massProperties(load).bounds.getSize(new Vector3()).multiplyScalar(load.scale * .5);
   const extent = Math.abs(normal.x)*half.x + Math.abs(normal.y)*half.y + Math.abs(normal.z)*half.z;
-  drive.offset = axis.multiplyScalar(extent).toArray();
+  drive.offset = face.multiplyScalar(extent).toArray();
   drive.orientation = angles(q);
   drive.com = [0,0,0];
-  if (load.kind === "wheel") drive.mass = 44;
+  if (load.kind === "wheel")
+    drive.mass = load.modelId === "tt-wheel" || load.modelId?.startsWith("scout:") ? 38 : 44;
   if (load.kind === "chassis") drive.mass = 164;
   drive.loadId = load.id;
   return normalizeMechanics({...doc, items: doc.items.map(i => i === motor ? {...i,motor:drive} : i)});

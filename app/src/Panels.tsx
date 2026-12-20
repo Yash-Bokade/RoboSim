@@ -1,3 +1,4 @@
+import {featuredHardware, getHardware, hardwareKind,hardwareMatches,modelImage,hardwareGroup} from "./gallery/hardware";
 import { MotorPanel } from "./physics/MotorPanel";
 import type { Mechanics } from "./physics/motion";
 import { driverOf, isMotor } from "./physics/shaft";
@@ -105,7 +106,11 @@ export function Library({
     [list, setList] = useState(false);
   const available = categories.filter((c) => !electrical || c !== "Mechanical");
   const filter = available.includes(category) ? category : categories[0];
-  const filtered = (tab === "Recent" ? recent.map((k) => catalog[k]) : parts).filter(
+  const detailed=electrical?[]:featuredHardware.filter(p=>
+      (tab!=="Favorites"||favs.includes(p.id)) &&
+      (tab!=="Recent"||recent.includes(p.id)) &&
+      (filter===categories[0]||catalog[hardwareKind(p.id)].category===filter)&&hardwareMatches(p,query));
+  const filtered = (tab === "Recent" ? recent.map((k) => catalog[k]).filter(Boolean) : parts).filter(
     (p) =>
       (!electrical || p.pins.length > 0) &&
       (tab !== "Favorites" || favs.includes(p.kind)) &&
@@ -179,8 +184,18 @@ export function Library({
         </div>
       </div>
       <div className={"part-grid scroll " + (list ? "list" : "")} key={tab + category + query}>
+        {!!detailed.length&&<div className="library-section">Detailed models <span>{detailed.length}</span></div>}
+        {detailed.map(p=><div key={p.id} className={"part hardware-part "+(selected?.modelId===p.id?"selected":"")}>
+          <button className="part-add" draggable onDragStart={e=>e.dataTransfer.setData("text/plain",p.id)} onClick={()=>add(p.id)} title={"Add "+p.name} aria-label={"Add 3D "+p.name}>
+            <img draggable={false} src={modelImage(p.id)} alt=""/><span>{p.name}{list&&<small>{hardwareGroup(p)}</small>}</span><Plus size={15}/>
+          </button>
+          <button className={"fav "+(favs.includes(p.id)?"starred":"")} aria-label={"Favorite 3D "+p.name} aria-pressed={favs.includes(p.id)} onClick={()=>favorite(p.id)}>
+            <Star size={13} fill={favs.includes(p.id)?"currentColor":"none"}/>
+          </button>
+        </div>)}
+        {!!detailed.length&&!!filtered.length&&<div className="library-section">Basic parts <span>{filtered.length}</span></div>}
         {filtered.map((p) => (
-          <div key={p.kind} className={"part " + (selected?.kind === p.kind ? "selected" : "")}>
+          <div key={p.kind} className={"part " + (!selected?.modelId && selected?.kind === p.kind ? "selected" : "")}>
             <button
               className="part-add"
               draggable
@@ -205,7 +220,7 @@ export function Library({
             </button>
           </div>
         ))}
-        {!filtered.length && (
+        {!detailed.length && !filtered.length && (
           <div className="empty">
             <Box />
             {query
@@ -278,7 +293,7 @@ export function SceneList({
                   onClick={() => choose(i.id)}
                 >
                   <CornerDownRight size={13} />
-                  {i.mesh ? <Box color={i.mesh.color} /> : <img src={partImage(i.kind)} alt="" />}
+                  {i.mesh ? <Box color={i.mesh.color} /> : <img src={i.modelId?modelImage(i.modelId):partImage(i.kind)} alt="" />}
                   <span>{i.name}</span>
                 </button>
               ))}
@@ -410,7 +425,9 @@ export function Inspector({
 }) {
   const [tab, setTab] = useState("Properties"),
     [menu, setMenu] = useState(false);
-  const p = item && component(item.sku || item.kind),
+  const detail=getHardware(item?.modelId);
+  const base=item && component(item.sku || item.kind);
+  const p=detail && base ? {...base, name:detail.name, dims:detail.bounds[1].map((n,i)=>+(n-detail.bounds[0][i]).toFixed(2)).join(" × "),specs:{"Contacts":String(detail.pins.length),"Triangles":detail.triangles.toLocaleString()},tip:detail.notes} :base,
     links = doc.links
       .map((l, i) => ({ ...l, i }))
       .filter((l) => [l.to, l.from].some((s) => s.split(".")[0] === item?.id));
@@ -438,11 +455,11 @@ export function Inspector({
         <>
           <div className="part-heading">
             <div className="thumb">
-              {item.mesh ? <Box color={item.mesh.color} /> : <img src={partImage(p.kind)} alt="" />}
+              {item.mesh ? <Box color={item.mesh.color} /> : <img src={item.modelId?modelImage(item.modelId):partImage(p.kind)} alt="" />}
             </div>
             <div>
               <h3>{item.name}</h3>
-              <span>{p.type}</span>
+              <span>{item.modelId?.startsWith("draft:")?"IC draft · Unverified":p.type}</span>
             </div>
             <button
               className="icon"
@@ -664,7 +681,7 @@ export function Inspector({
               {it.mesh ? (
                 <Box color={it.mesh.color} />
               ) : (
-                <img width={28} src={partImage(it.kind)} alt="" />
+                <img width={28} src={it.modelId?modelImage(it.modelId):partImage(it.kind)} alt="" />
               )}
               {it.name}
             </button>

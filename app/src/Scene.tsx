@@ -1,4 +1,5 @@
 import type { SignalFrame } from "./live";
+import { disposeModel, modelObject } from "./gallery/assets";
 import type { Mechanics } from "./physics/motion";
 import { angles as shaftAngles, driverOf, gravityOf } from "./physics/shaft";
 import { coupler } from "./physics/coupler";
@@ -85,12 +86,14 @@ function load(key: string, done: () => void) {
   if (!img.complete) img.onload = done;
   return img;
 }
+type ModelState = "loading" | "ready" | "error";
 function setup(
   host: HTMLDivElement,
   get: () => Props & { tool: string; labels: boolean },
   onZoom: (n: number) => void,
   onView: (s: string) => void,
   onDistance: (s: string) => void,
+  onModels: (s: ModelState) => void,
 ) {
   const canvas = host.querySelector("canvas")!,
     ctx = canvas.getContext("2d")!;
@@ -111,6 +114,8 @@ function setup(
   const stage = new T.Group();
   scene.add(stage);
   const mounts = new Map<string, T.Group>();
+  const loading = new Set<T.Group>(), errors = new Set<T.Group>();
+  let detailed = false;
   const objs = new Map<string, T.Group>(),
     bounds = new Map<string, T.Box3>();
   let leads = new T.Group(),
@@ -249,7 +254,7 @@ function setup(
   function selection(id: string) {
     const o = objs.get(id),
       bb = bounds.get(id);
-    if (!o || !bb || get().tool !== "Select" || get().preview) return;
+    if (!o || !bb || bb.isEmpty() || get().tool !== "Select" || get().preview) return;
     const modeling = get().modeling,
       mesh = editDrag?.result?.mesh ?? o.userData.data;
     if (modeling && mesh) {
@@ -297,7 +302,7 @@ function setup(
       return;
     }
     const { min, max } = bb;
-    const y = id === "uno" ? 0.064 : max.y;
+    const y = id === "uno" && !o.userData.modelId ? 0.064 : max.y;
     let pts = [
       [min.x - 0.048, min.z - 0.048],
       [max.x + 0.048, min.z - 0.048],
@@ -363,6 +368,10 @@ function setup(
       if (!motor) continue;
       const horn = motor.getObjectByName("rotorHorn");
       const axle = motor.getObjectByName("rotorShaft");
+      const modelX = motor.getObjectByName("modelAxleX");
+      const modelY = motor.getObjectByName("modelAxleY");
+      if (modelX) modelX.rotation.x = angle;
+      if (modelY) modelY.rotation.y = angle;
       if (horn) horn.rotation.y = .44 + angle;
       if (axle) axle.rotation.z = angle;
       const mount = mounts.get(id);
@@ -458,9 +467,21 @@ function setup(
     if (mechanics && !preview) livePoses(doc,mechanics);
     if (signal && !preview) {
       for (const item of doc.items) {
+        if (item.kind === "uno" && item.modelId) {
+          objs.get(item.id)?.traverse(node => {
+            if (!(node instanceof T.Mesh)) return;
+            const m = node.material;
+            if (m.name !== "L lens" && m.name !== "ON lens") return;
+            m.emissive.copy(m.color);
+            m.emissiveIntensity = m.name === "ON lens"
+              ? Number(get().playing) : Number(signal.pins[item.id + ".D13"] > 2);
+          });
+        }
         if (item.kind !== "led") continue;
         const emitted = signal.leds[item.id] ?? 0;
         objs.get(item.id)?.traverse(node => {
+          if (node instanceof T.Mesh && node.material.name === "Epoxy lens")
+            node.material.emissive.set(0xff142e);
           if (node instanceof T.Mesh && node.material.emissive?.getHex()) {
             node.material.emissiveIntensity = emitted * (node.material.transparent ? .9 : 2);
           }
@@ -476,7 +497,7 @@ function setup(
           shadow(obj.position.clone().setY(0), px() * 2 * it.scale, px() * 0.96 * it.scale, 0.46);
       }
     const s = px(),
-      rover = objs.has("chassis") && !preview;
+      rover = !detailed && objs.has("chassis") && !preview;
     if (rover) {
       shadow(new T.Vector3(), s * 5.18, s * 3.09, 0.94);
       doc.items
@@ -504,9 +525,9 @@ function setup(
         return match && equal(match);
       }) &&
       !gizmo?.object;
-    const art = load("rover", request);
+    const art = pristine ? load("rover", request) : undefined;
     // The unchanged home angle can reuse the antialiased render of this model.
-    const cached = pristine && art.complete && art.naturalWidth > 0;
+    const cached = art && art.complete && art.naturalWidth > 0;
     if (cached) {
       const [x, y] = project(toV(homeCenter)),
         width = homeWidth * s;
@@ -515,7 +536,7 @@ function setup(
       for (const id of ["led3", "led2", "led"]) dimLens(id, s, signal?.leds[id] ?? 0);
     }
     if (!cached || doc.items.length !== initialItems.length || leads.children.length) {
-      if (pristine && !art.complete) {
+      if (art && !art.complete) {
         ctx.fillStyle = "#9da6c4";
         ctx.textAlign = "center";
         ctx.fillText("Loading assembly…", w / 2, h / 2);
@@ -525,6 +546,7 @@ function setup(
       for (const [id, obj] of objs)
         obj.visible = (!cached || !assembly[id]) && (id !== "wire" || stockHarness(doc));
       if (r) {
+        r.shadowMap.enabled = !detailed;
         r.render(scene, camera);
         ctx.drawImage(r.domElement, 0, 0, w, h);
       } else {
@@ -540,9 +562,9 @@ function setup(
         if (!obj) continue;
         const emitted = T.MathUtils.clamp(signal.leds[item.id] ?? 0,0,1);
         if (emitted <= 0) continue;
-        const [x, y] = project(obj.localToWorld(new T.Vector3(0, 0.56, 0)));
+        const [x, y] = project(obj.localToWorld(new T.Vector3(0, item.modelId ? .24 : .56, 0)));
         const col = item.id === "led2" ? "255,193,29" : item.id === "led3" ? "0,255,97" : "255,24,57";
-        const radius = s * item.scale * .59;
+        const radius = s * item.scale * (item.modelId ? .24 : .59);
         const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
         glow.addColorStop(0, "white");
         glow.addColorStop(.29, `rgba(${col},.95)`);
@@ -569,8 +591,45 @@ function setup(
       cube.style.transform = `rotateX(${-90 + (controls.getPolarAngle() * 180) / Math.PI}deg) rotateY(${(-controls.getAzimuthalAngle() * 180) / Math.PI}deg)`;
     onZoom(Math.round(camera.zoom * 100));
   }
+  function modelStatus() {
+    onModels(loading.size ? "loading" : errors.size ? "error" : "ready");
+  }
+  async function populate(id: string, modelId: string, obj: T.Group) {
+    loading.add(obj);
+    try {
+      const model = await modelObject(modelId);
+      // A user can close a preview, delete a part or undo while decoding.
+      if (!alive || objs.get(id) !== obj) {
+        disposeModel(model);
+        return;
+      }
+      bounds.set(id, new T.Box3().setFromObject(model));
+      obj.add(model);
+    } catch (error) {
+      if (!alive || objs.get(id) !== obj) return;
+      console.warn("Could not load model", modelId, error);
+      errors.add(obj);
+    }
+    loading.delete(obj);
+    modelStatus();
+    if (!loading.size) orient(view);
+    request();
+  }
+  function remove(id: string, obj: T.Group) {
+    loading.delete(obj);
+    errors.delete(obj);
+    if (obj.userData.modelId) disposeModel(obj);
+    else disposeMesh(obj);
+    stage.remove(obj);
+    objs.delete(id);
+    bounds.delete(id);
+  }
   function sync() {
     const { doc, selected, tool, snap, preview } = get();
+    detailed = doc.items.some(i => !!i.modelId);
+    controls.minZoom = detailed ? .04 : .36;
+    controls.maxZoom = detailed ? 300 : 4;
+    controls.maxPolarAngle = Math.PI * (get().modeling || detailed ? .999 : .496);
     resetLeads(doc);
     for (const obj of mounts.values()) scene.remove(obj);
     mounts.clear();
@@ -582,16 +641,18 @@ function setup(
       }
     });
     for (const [id, g] of objs)
-      if (!doc.items.some((i) => i.id === id && g.name === i.kind && i.mesh === g.userData.data)) {
-        disposeMesh(g);
-        stage.remove(g);
-        objs.delete(id);
-        bounds.delete(id);
-      }
+      if (!doc.items.some(i => i.id === id && g.name === i.kind &&
+        i.modelId === g.userData.modelId && (i.modelId || i.mesh === g.userData.data)))
+        remove(id, g);
     for (const item of doc.items) {
       let g = objs.get(item.id);
       if (!g) {
-        g = item.mesh ? meshObject(item.mesh) : buildPart(item.id, item.kind, !!preview);
+        g = item.modelId ? new T.Group()
+          : item.mesh ? meshObject(item.mesh) : buildPart(item.id, item.kind, !!preview);
+        if (item.modelId) {
+          g.userData.modelId = item.modelId;
+          void populate(item.id, item.modelId, g);
+        }
         g.name = item.kind;
         objs.set(item.id, g);
         bounds.set(item.id, new T.Box3().setFromObject(g));
@@ -600,7 +661,7 @@ function setup(
       g.position.copy(toV(item.pos).multiplyScalar(1 / 25));
       g.rotation.set(...(item.rot.map((n) => T.MathUtils.degToRad(n)) as V3));
       g.scale.setScalar(item.scale);
-      if (preview) {
+      if (preview && !detailed) {
         const b = bounds.get(item.id)!;
         g.position.copy(b.getCenter(new T.Vector3()).multiplyScalar(-1)).add(center);
         g.position
@@ -610,6 +671,7 @@ function setup(
         g.scale.setScalar(6.6 / b.getSize(new T.Vector3()).length());
       }
     }
+    modelStatus();
     stage.updateMatrixWorld(true);
     const action = ({ Move: "translate", Rotate: "rotate", Scale: "scale" } as const)[
       tool as "Move" | "Rotate" | "Scale"
@@ -805,8 +867,9 @@ function setup(
   function orient(name: string) {
     view = name;
     onView(name);
-    if (get().modeling && stage.children.length) {
-      const box = new T.Box3().setFromObject(stage);
+    const box = new T.Box3();
+    if (get().modeling || detailed) {
+      box.setFromObject(stage);
       if (!box.isEmpty()) box.getCenter(center);
     }
     controls.target.copy(center);
@@ -818,8 +881,16 @@ function setup(
           3,
         )
       : 1;
-    camera.updateProjectionMatrix();
     controls.update();
+    if (detailed && !box.isEmpty()) {
+      // Fit against the actual orthographic viewport, from packages only a
+      // few millimetres across to an entire assembly, at any aspect ratio.
+      camera.updateMatrixWorld();
+      const size = box.applyMatrix4(camera.matrixWorldInverse).getSize(new T.Vector3());
+      const zoom = Math.min((camera.right - camera.left) / size.x, (camera.top - camera.bottom) / size.y);
+      camera.zoom = T.MathUtils.clamp(zoom * (get().preview ? .85 : .75), controls.minZoom, controls.maxZoom);
+    }
+    camera.updateProjectionMatrix();
     request();
   }
   function size() {
@@ -837,6 +908,7 @@ function setup(
     camera.bottom = -camera.top;
     camera.updateProjectionMatrix();
     gl?.setSize(w, h, false);
+    if (detailed && get().preview) orient(view);
     request();
   }
   const observer = new ResizeObserver(size);
@@ -858,6 +930,10 @@ function setup(
     sync,
     request,
     orient,
+    retry() {
+      for (const [id, g] of objs) if (errors.has(g)) remove(id, g);
+      sync();
+    },
     drop(x: number, y: number) {
       const rect = host.getBoundingClientRect();
       ray.setFromCamera(
@@ -875,7 +951,7 @@ function setup(
         .map((v, i) => (i === 1 ? +(25 * v).toFixed(2) : Math.round((25 * v) / step) * step)) as V3;
     },
     zoom(factor: number) {
-      camera.zoom = T.MathUtils.clamp(camera.zoom * factor, 0.36, 4);
+      camera.zoom = T.MathUtils.clamp(camera.zoom * factor, controls.minZoom, controls.maxZoom);
       camera.updateProjectionMatrix();
       request();
     },
@@ -889,7 +965,7 @@ function setup(
       host.removeEventListener("pointermove", edit);
       host.removeEventListener("pointerup", endEdit, true);
       host.removeEventListener("pointercancel", endEdit, true);
-      objs.forEach(disposeMesh);
+      objs.forEach((g, id) => remove(id, g));
       leads.children.forEach(child => (child as T.Mesh).geometry.dispose());
       controls.dispose();
       gizmo?.dispose();
@@ -901,6 +977,7 @@ export default function Scene(props: Props) {
   const host = useRef<HTMLDivElement>(null),
     world = useRef<ReturnType<typeof setup> | null>(null);
   const [tool, setTool] = useState("Select"),
+    [models, setModels] = useState<ModelState>("loading"),
     [zoom, setZoom] = useState(100),
     [view, setView] = useState("Perspective"),
     [labels, setLabels] = useState(true),
@@ -910,7 +987,7 @@ export default function Scene(props: Props) {
   current.current = { ...props, tool, labels };
   const selectedPart = props.doc.items.find((i) => i.id === props.selected);
   useEffect(() => {
-    world.current = setup(host.current!, () => current.current, setZoom, setView, setDistance);
+    world.current = setup(host.current!, () => current.current, setZoom, setView, setDistance, setModels);
     return () => world.current?.destroy();
   }, []);
   useEffect(
@@ -948,7 +1025,7 @@ export default function Scene(props: Props) {
         setTool("Select");
         setMenu("");
       }
-      if (e.key === "f") world.current?.orient("Perspective");
+      if (e.key.toLowerCase() === "f") world.current?.orient("Perspective");
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -956,6 +1033,7 @@ export default function Scene(props: Props) {
   return (
     <div
       className={"scene " + (props.preview ? "preview" : "")}
+      data-model-state={models}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
@@ -965,6 +1043,12 @@ export default function Scene(props: Props) {
       <div className="stage" ref={host} onPointerDown={() => setMenu("")}>
         <canvas aria-label="3D robotics workbench. Drag the selected part to move, drag the background to orbit, scroll to zoom, right-drag to pan." />
       </div>
+      {models === "loading" && <div role="status" className="hint">Loading 3D models…</div>}
+      {models === "error" && (
+        <button className="hint" style={{pointerEvents:"auto"}} onClick={() => world.current?.retry()}>
+          Model unavailable · Retry
+        </button>
+      )}
       {!props.preview && (
         <>
           {!props.modeling && selectedPart && tool === "Select" && labels && (

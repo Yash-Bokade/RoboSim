@@ -1,4 +1,5 @@
 import * as T from "three";
+import { modelPin } from "./gallery/assemblyGeometry";
 import { catalog, initialLinks, initialItems, type Project } from "./lab";
 import { tube, type V3 } from "./models";
 
@@ -93,7 +94,10 @@ export function connections(doc: Project) {
     const [id, pin] = endpoint.split("."),
       item = doc.items.find((i) => i.id === id);
     if (!item) return;
-    const v = new T.Vector3(...pinPoint(item.kind, pin)).multiplyScalar(item.scale);
+    const local = item.modelId && modelPin(item.modelId, pin);
+    const v = local
+      ? new T.Vector3(...local).multiplyScalar(item.scale / 25)
+      : new T.Vector3(...pinPoint(item.kind, pin)).multiplyScalar(item.scale);
     v.applyEuler(new T.Euler(...(item.rot.map(T.MathUtils.degToRad) as V3)));
     return v.addScaledVector(new T.Vector3(...item.pos), 1 / 25);
   }
@@ -102,7 +106,8 @@ export function connections(doc: Project) {
     .forEach((l, i) => {
       const a = point(l.from),
         b = point(l.to);
-      if (!a || !b) return;
+      // A plug already seated at its socket needs no additional cable.
+      if (!a || !b || a.distanceToSquared(b) < 1e-10) return;
       const mid = a.clone().lerp(b, 0.5);
       mid.y = Math.max(a.y, b.y) + 0.64 + (i % 4) * 0.17;
       const lift = new T.Vector3(0, 0.44, 0);

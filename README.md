@@ -13,13 +13,18 @@ npm run build
 npm start
 ```
 
-Open [http://localhost:3030](http://localhost:3030). Start with **Projects → Motor pendulum** to test an off-center mass in Earth, Moon and zero gravity. Choose **Obstacle stop → Simulate → Run** to drive two wheels from a controller, ultrasonic sensor and H-bridge. Try **Robotics Lab** for A* fleet navigation and reinforcement learning.
+Open [http://localhost:3030](http://localhost:3030). A new workspace opens **Scout 01**. If you have saved projects, choose **Projects → Open Scout 01**. Press **Run** to spin the wheels, then try another project from **Examples**.
+
+- Browse 131 editable lessons in robotics, circuits, programming, navigation, mechanics, CAD and PCB design. [Scout 01](http://localhost:3030/#example=scout) and [First Light](http://localhost:3030/#example=bench) open directly when your local server is running.
+- Choose **3D models** to inspect the 26 detailed parts, their contacts and the 5,244 separate KiCad package drafts. Add a part to a project or open it on its own. The web app loads draft geometry on demand.
+
+Start with **Projects → Motor pendulum** to test an off-center mass in Earth, Moon and zero gravity. Choose **Obstacle stop → Simulate → Run** to drive two wheels from a controller, ultrasonic sensor and H-bridge. Try **Robotics Lab** for A* fleet navigation and reinforcement learning.
 
 See the [experiments, file formats and simulator limits](app/README.md), [circuit solver](app/src/circuits/README.md), [programming guide](app/src/runtime/README.md) and [server deployment notes](app/server/README.md). No API key is required to build or simulate.
 
 ![RoboSim components rendered from the exported models at a common scale](renders/hardware.png)
 
-## Explore the first collection
+## Offline model review
 
 Download the [private model review release](https://github.com/Yash-Bokade/RoboSim/releases/tag/models-v0.1.0). Open **model-review.html** in a recent desktop browser with WebGL 2. Drag to orbit, zoom with the scroll wheel, and select **Pins** to inspect contacts. **Export GLB** saves the selected model. All rendering runs locally.
 

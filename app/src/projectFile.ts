@@ -1,3 +1,6 @@
+import { getHardware, hardwareKind } from "./gallery/hardware";
+import { assemblyKinds } from "./gallery/assemblies";
+import { validDraft } from "./gallery/drafts";
 import { validateProject as envelope } from "../server/validate.mjs";
 import { catalog, component, type Project } from "./lab";
 import { isBreadPin } from "./circuits";
@@ -18,6 +21,13 @@ export function validateProject(value: unknown): Project {
       (i.sku !== undefined && (typeof i.sku !== "string" || component(i.sku)?.kind !== i.kind))
     )
       throw Error("Unknown component or part number.");
+    if (i.modelId !== undefined) {
+      const key = i.modelId;
+      const expected = getHardware(key) ? hardwareKind(key)
+        : Object.hasOwn(assemblyKinds,key) ? assemblyKinds[key]
+        : key.startsWith("draft:") && validDraft(key.slice(6)) ? "hardware" : undefined;
+      if (expected !== i.kind) throw Error("Unknown or mismatched 3D model.");
+    }
     if (i.mesh && !isMesh(i.mesh)) throw Error("Invalid mesh data.");
     if (i.motor !== undefined && (!i.motor || typeof i.motor !== "object" || !isMotor(i)))
       throw Error("Invalid motor settings.");

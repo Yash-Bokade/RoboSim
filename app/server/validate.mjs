@@ -44,12 +44,15 @@ export function validateProject(doc) {
       !Array.isArray(doc.programs) || doc.programs.length !== 4 ||
       !doc.programs.every(code => text(code, 1024 * 1024)) ||
       !Number.isInteger(doc.language) || doc.language < 0 || doc.language > 3) invalid();
+  if (doc.exampleId !== undefined && !name(doc.exampleId)) invalid();
   const ids = new Set();
   for (const item of doc.items) {
     if (!name(item?.id) || !name(item.kind) || ids.has(item.id) || !text(item.name, 256) ||
         !xyz(item.pos) || !xyz(item.rot) || !Number.isFinite(item.scale) || item.scale <= 0 ||
         item.scale > 10000 || !point(item.schematic) ||
         (item.kind === 'custom' ? !mesh(item.mesh) : item.mesh !== undefined)) invalid();
+    if ((item.modelId !== undefined && (!text(item.modelId, 256) || !item.modelId || item.mesh || item.sku !== undefined)) ||
+        (item.kind === 'hardware' && item.modelId === undefined)) invalid();
     ids.add(item.id);
   }
   const endpoint = s => text(s, 256) && s.indexOf('.') > 0 && !s.endsWith('.') && ids.has(s.split('.')[0]);

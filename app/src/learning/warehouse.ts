@@ -13,6 +13,7 @@ import {
   type Settings,
 } from "./floor";
 import { validSnapshot } from "./training";
+import { massProperties } from "../physics/mass";
 import type { Project } from "../lab";
 import type { SignalFrame } from "../live";
 
@@ -153,7 +154,8 @@ export function wheelInputs(doc: Project, frame: SignalFrame, mechanics?: Drivet
       const state = mechanics?.shafts.get(item.id);
       const volts = frame.motors[item.id] ?? 0;
       const wheel = doc.items.find((i) => i.id === state?.shaft.drive.loadId && i.kind === "wheel");
-      const radius = 0.033 * (wheel?.scale ?? 1);
+      // Z spans a diameter for both X-axle and Y-axle catalog wheels.
+      const radius = wheel ? massProperties(wheel).bounds.max.z * 0.001 * wheel.scale : 0.033;
       // Standalone views without the shaft solver use a nominal 200 rpm at 6 V.
       const omega = state?.omega ?? (mechanics ? 0 : ((volts / 6) * 200 * Math.PI) / 30);
       const source = state?.shaft.drive.source ?? "circuit";

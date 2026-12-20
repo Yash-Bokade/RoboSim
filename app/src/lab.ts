@@ -250,6 +250,7 @@ export const parts = [
   ),
 ];
 export const catalog = Object.fromEntries(parts.map((p) => [p.kind, p])) as Record<string, Part>;
+catalog.hardware = part("hardware","Hardware model","Mechanical","3D reference","Variable","",{},"","Physical model for layout and mounting. Use the model library for contact labels and coordinates.");
 catalog.custom = part(
   "custom",
   "Custom mesh",
@@ -425,6 +426,8 @@ export type Dialog =
   | "Projects"
   | "New project"
   | "Components"
+  | "Examples"
+  | "Models"
   | "Challenges"
   | "Import"
   | "Export"
@@ -445,7 +448,7 @@ export const invalid = (l: Link) => {
   );
 };
 export const partImage = (kind: string) =>
-  `/parts/${({ custom: "chassis" } as Record<string, string>)[kind] || kind}.webp`;
+  `/parts/${({ custom: "chassis", hardware:"ic" } as Record<string, string>)[kind] || kind}.webp`;
 export const desc = (doc: Project, pin: string) => {
   const [id, p] = pin.split(".");
   return `${doc.items.find((a) => a.id === id)?.name} · ${p}`;

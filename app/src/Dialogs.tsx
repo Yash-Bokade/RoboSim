@@ -1,3 +1,7 @@
+import { ExampleBrowser, ModelBrowser } from "./gallery/Gallery";
+import { exampleById, examples, scout, exampleProject } from "./gallery/examples";
+import { modelImage } from "./gallery/hardware";
+import { modelObject } from "./gallery/assets";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -30,6 +34,7 @@ import {
   files,
   partImage,
   type Project,
+  type Item,
   type Dialog,
   type Part,
 } from "./lab";
@@ -50,7 +55,7 @@ async function download(doc: Project, type: number) {
     const units = type === 1 ? 0.001 : 1;
     for (const item of doc.items) {
       if (item.id === "wire" && !stockHarness(doc)) continue;
-      const o = item.mesh ? meshObject(item.mesh) : buildPart(item.id, item.kind);
+      const o = item.modelId ? await modelObject(item.modelId) : item.mesh ? meshObject(item.mesh) : buildPart(item.id, item.kind);
       delete o.userData.data;
       o.name = item.name.replace(/[\r\n]/g, " ");
       o.position.set(...item.pos).multiplyScalar(units);
@@ -84,7 +89,7 @@ async function download(doc: Project, type: number) {
   } else if (type === 6) {
     data =
       "ID,Part,Kind,SKU\r\n" +
-      doc.items.map((i) => [i.id, i.name, i.kind, i.sku || i.kind].map(csvCell).join(",")).join("\r\n");
+      doc.items.map((i) => [i.id, i.name, i.kind, i.modelId || i.sku || i.kind].map(csvCell).join(",")).join("\r\n");
     ext = "-bom.csv";
   }
   const a = document.createElement("a");
@@ -244,6 +249,7 @@ export const goals = [
 ];
 
 export default function Dialogs({
+  addModel,
   dialog,
   awards,
   imported,
@@ -264,6 +270,7 @@ export default function Dialogs({
   save,
 }: {
   dialog: Dialog;
+  addModel: (item:Item)=>void;
   awards: string[];
   imported: (id: string) => void;
   learn: () => void;
@@ -295,6 +302,7 @@ export default function Dialogs({
   const count = progress.filter(Boolean).length;
   const titles: Record<string, string> = {
     Projects: "My projects",
+    Models:"3D models",
     Components: "Component explorer",
     Challenges: "Challenge center",
     Help: "Workspace help",
@@ -307,9 +315,9 @@ export default function Dialogs({
     <Modal
       title={titles[dialog] || dialog}
       close={close}
-      wide={["Projects", "Components"].includes(dialog)}
+      wide={["Projects", "Components","Examples","Models"].includes(dialog)}
     >
-      {dialog === "Components" ? (
+      {dialog === "Examples" ? <ExampleBrowser open={open}/> : dialog==="Models"? <ModelBrowser add={addModel} open={open}/> : dialog === "Components" ? (
         <Explorer add={add} />
       ) : dialog === "Projects" ? (
         <div className="dashboard scroll">
@@ -323,6 +331,11 @@ export default function Dialogs({
               <Plus />
               New project
             </button>
+          </div>
+          <div className="project-shortcuts">
+            <button onClick={()=>open(exampleProject(scout))}><img src={scout.image} alt=""/>Open Scout 01</button>
+            <button onClick={()=>show("Examples")}>Browse {examples.length} examples<ArrowRight size={14}/></button>
+            <button onClick={()=>show("Models")}>3D models<ArrowRight size={14}/></button>
           </div>
           <div className="folders">
             {["All projects", ...folders].map((f) => (
@@ -365,9 +378,9 @@ export default function Dialogs({
                 <button key={i} className="tile" aria-current={p === doc} onClick={() => open(p, i)}>
                   <img
                     alt=""
-                    src={partImage(
+                    src={exampleById.get(p.exampleId??"")?.image || (p.items[0]?.modelId ? modelImage(p.items[0].modelId) : partImage(
                       p.items.some((i) => i.kind === "chassis") ? "rover" : p.items[0]?.kind || "bread",
-                    )}
+                    ))}
                   />
                   <h4>
                     <span>{p.title}</span>

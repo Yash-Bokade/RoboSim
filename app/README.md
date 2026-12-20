@@ -11,9 +11,25 @@ npm run build
 npm start
 ```
 
-Open [localhost on port 3030](http://localhost:3030). Keep the repository's `assets/` folder beside `app/` during the build. The Vite build packages the model library, fonts, WebAssembly runtimes and Python standard library. Running the simulator locally needs no API key.
+Open [localhost on port 3030](http://localhost:3030). Keep the repository's `assets/` and `examples/` folders beside `app/` during the build. The Vite build packages the model library, fonts, WebAssembly runtimes and Python standard library. Running the simulator locally needs no API key.
 
 For hot reload use `npm run api` in one terminal and `npm run dev` in a second. Use the Vite URL for development. The browser calls the same-origin API through Vite's proxy.
+
+## Open a lesson
+
+Choose **Examples** in the workspace. Search by title, component or subject and select a card to open an editable copy. The lesson bar contains the goal. Expand it to read the full instructions. Opening a lesson does not start its program. Edit the current copy and reopen the original for comparison. Your local projects stay in **Projects**.
+
+The library has 131 projects across seven subjects. It includes 16 robotics projects, 25 circuits, 27 programming exercises, 16 mechanics rigs, 25 navigation labs, 12 CAD designs and 10 PCB layouts. CAD and PCB exercises open in their respective editors. Check all board designs and footprints before fabrication.
+
+- **Scout 01** is the first project in a fresh workspace. On a returning device use **Projects → Open Scout 01**. Adjust the motor power independently, switch to **Simulate** and check the resulting turn. The programmed Scout lessons add a driver and supply.
+- **First Light** uses the original bench assembly. Watch the LED, change the timing in **Code**, or disconnect a wire and measure the result.
+- Use a URL ending in `#example=scout` or `#example=bench` to open a fresh classroom exercise. Use **Share** to send an edited project.
+
+## Inspect and use 3D models
+
+Choose **3D models → Detailed parts**. Drag the preview to orbit, inspect contact locations or download the original GLB. **Add to workspace** places the part in the current project. **Open separately** starts a new project with that part. The Build sidebar also lets you search and drag parts directly onto the canvas. The hardware library distinguishes physical contacts from supported circuit pins. A component can have a physical model without a simulated electrical function.
+
+**3D models → IC drafts** loads a searchable catalog of 5,244 KiCad candidates. Select a result to load its individual 3D model and pin list. These are layout references with estimated heights and lead shapes. They do not emulate chip logic or run firmware. See the [library terms](public/drafts/LICENSE.txt) and [hardware credits](public/hardware/CREDITS.txt).
 
 ## Experiments
 
@@ -40,7 +56,7 @@ For hot reload use `npm run api` in one terminal and `npm run dev` in a second. 
 
 The browser uses IndexedDB for local working copies. A local copy remains on that device after sign-out. Use **Account** to register and save a server copy or a new version. **Share** publishes a snapshot on the current server. Recipients open a stopped, independently editable copy. Revoke a link to prevent future reads. Copies already downloaded remain with their recipients. A localhost URL works only on the originating computer. For access from other devices, run a reachable server with persistent storage and HTTPS. Read the [server guide](server/README.md) before deployment.
 
-The editable JSON includes project source, any loaded firmware, geometry, wiring, motor settings, CAD, PCB, course and saved policy. Projects are limited to 8 MiB. OBJ and STL use millimetres by default. GLB uses metres. Imported geometry is welded and centered, with embedded material colors where supported. The single-mesh importer accepts files up to 16 MiB with at most 120,000 vertices and triangles. It omits animation, textures and external resources. GLB, OBJ and STL assembly exports use the rest pose and can exceed the single-mesh import limits. The 26 detailed GLBs in **Import** are editable geometry. Add an electrical part from **Components** for simulated pins.
+The editable JSON includes project source, any loaded firmware, geometry, wiring, motor settings, CAD, PCB, course and saved policy. Projects are limited to 8 MiB. OBJ and STL use millimetres by default. GLB uses metres. Imported geometry is welded and centered, with embedded material colors where supported. The single-mesh importer accepts files up to 16 MiB with at most 120,000 vertices and triangles. It omits animation, textures and external resources. GLB, OBJ and STL assembly exports use the rest pose and can exceed the single-mesh import limits. The 26 detailed GLBs in **Import** are available as editable triangle meshes. Choose **3D models** or **Components** instead when a supported part needs circuit pins or a motor shaft. Projects store library references by identifier. GLB assembly exports include the referenced geometry.
 
 ## Personal AI
 
@@ -57,6 +73,7 @@ Run these from `app/` after building. The browser test starts an isolated local 
 ```sh
 npm test
 npm run test:browser
+npm run test:gallery
 ```
 
 The interface adapts the supplied [RoboSim-Frontend reference](https://github.com/Yash-Bokade/RoboSim-Frontend/tree/91c1b54435fac7291507b01e8cf456c9873a190f). Hardware sources, attributions and model review notes are in the [repository guide](../README.md).

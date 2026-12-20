@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     fs: {
-      allow: [".", "../assets"],
+      allow: [".", "../assets", "../examples"],
       deny: ["**/.env*", "**/*.{crt,pem,key,sqlite,db,sqlite-*,db-*}", "**/data/**", "**/.git/**"],
     },
     proxy: { "/api": "http://127.0.0.1:3030" },

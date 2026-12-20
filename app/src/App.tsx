@@ -1,3 +1,6 @@
+import { GalleryBar } from "./gallery/Gallery";
+import { exampleProject, exampleById, scout, bench, initialSelection } from "./gallery/examples";
+import { getHardware, hardwareItem } from "./gallery/hardware";
 import { useState, useEffect, useRef } from "react";
 import {
   Activity,
@@ -79,7 +82,7 @@ const boot = (p: Project): Log[] => {
     [now, `${p.items.length} components and ${p.links.length} connections loaded`, "ok"],
   ];
 };
-const startProjects = [makeProject(0), makeProject(3), makeProject(4), makeProject(5), makeProject(1)];
+const startProjects = [exampleProject(scout), exampleProject(bench), makeProject(0), makeProject(3), makeProject(4), makeProject(5), makeProject(1)];
 function Brand() {
   return (
     <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden>
@@ -103,9 +106,9 @@ export default function App({ initial }: { initial?: Workspace }) {
   const milestone = (name: string) => setAwards((all) => (all.includes(name) ? all : [...all, name]));
   const [history, H] = useState<Project[]>([]),
     [future, R] = useState<Project[]>([]);
-  const [mode, setMode] = useState<Mode>("Build"),
+  const [mode, setMode] = useState<Mode>(exampleById.get(doc.exampleId??"")?.mode??"Build"),
     [selected, select] = useState(
-      base.items.find((i) => i.kind === "uno")?.id || base.items[0]?.id || "",
+      initialSelection(base),
     ),
     item = doc.items.find((i) => i.id === selected);
   const [left, L] = useState(innerWidth > 850),
@@ -236,10 +239,10 @@ export default function App({ initial }: { initial?: Workspace }) {
       setProjects([...projects, p]);
       setIndex(projects.length);
     } else setIndex(i);
-    select(p.items.find((i) => i.kind === "uno")?.id || p.items[0]?.id || "");
+    select(initialSelection(p));
     H([]);
     R([]);
-    go("Build");
+    go(exampleById.get(p.exampleId??"")?.mode??"Build");
     reset();
     show(null);
     setLogs(boot(p));
@@ -247,9 +250,25 @@ export default function App({ initial }: { initial?: Workspace }) {
     setRan(false);
     setShared(false);
   }
+  function addModel(item:Item, drop?:V3) {
+    if (doc.items.length>=500) return N("Limit of 500 parts reached.");
+    const index=doc.items.filter(i=>i.id.startsWith("part_")).length;
+    const x=(index%2===0?1:-1)*(122+Math.floor(index/6)*100);
+    const pos:V3=drop??(doc.items.length?[x,item.pos[1]+8,[0,-86,86][Math.floor(index/2)%3]]:item.pos);
+    const next={...item,id:"part_"+Date.now(),pos};
+    save({...doc,items:[...doc.items,next]});
+    if (!build) go("Build");
+    if(getHardware(item.modelId)) setRecent(list=>[item.modelId!,...list.filter(k=>k!==item.modelId)].slice(0,10));
+    chooseInScene(next.id);
+    show(null);
+    log(item.name+" added to workspace","ok");
+    N(item.name+" added");
+  }
   function add(key: string, schematic?: Point, drop?: V3) {
+    const model = getHardware(key);
+    if(model)return addModel(hardwareItem(model,"part"),drop);
     const part = component(key);
-    if (!part || part.kind === "custom" || !Object.hasOwn(catalog, part.kind)) return;
+    if (!part || part.kind === "custom" || part.kind === "hardware" || !Object.hasOwn(catalog, part.kind)) return;
     const kind = part.kind;
     if (wire && !part.pins.length) {
       N("Mechanical parts can be placed in Build.");
@@ -293,13 +312,14 @@ export default function App({ initial }: { initial?: Workspace }) {
   const update = (i: Item) => save({ ...doc, items: doc.items.map((v) => (i.id === v.id ? i : v)) });
   function duplicate() {
     if (!item) return;
-    if (!item.mesh) {
+    if (!item.mesh && !item.modelId) {
       add(item.sku || item.kind);
       return;
     }
     const copy: Item = {
       ...item,
-      id: "mesh_" + Date.now(),
+      id: (item.modelId?"part_":"mesh_") + Date.now(),
+      motor:item.motor?{...item.motor,loadId:undefined}:undefined,
       name: item.name + " copy",
       pos: [item.pos[0], item.pos[1] + 20, item.pos[2] + 20],
     };
@@ -313,6 +333,13 @@ export default function App({ initial }: { initial?: Workspace }) {
     async function read() {
       const n = ++version;
       try {
+        if(location.hash.startsWith("#example=")){
+          const e=exampleById.get(location.hash.slice(9));
+          if(!e)return N("Example not found. Browse Examples to choose a project.");
+          window.history.replaceState(null,"",location.pathname+location.search);
+          openRef.current(exampleProject(e));
+          return;
+        }
         const p = await readShare();
         if (n !== version || !p) return;
         openRef.current({ ...p, title: (p.title + " · copy").slice(0, 120) });
@@ -395,6 +422,7 @@ export default function App({ initial }: { initial?: Workspace }) {
   const scene =
     build || code ? (
       <Scene
+        key={index}
         frame={frame}
         mechanics={mechanics}
         doc={doc}
@@ -472,6 +500,8 @@ export default function App({ initial }: { initial?: Workspace }) {
                 {(
                   [
                     ["Projects", FolderOpen],
+                    ["Examples", LayoutGrid],
+                    ["Models", Cuboid],
                     ["Account", UserRound],
                     ["Assistant", Sparkles],
                     ["New project", Plus],
@@ -566,6 +596,7 @@ export default function App({ initial }: { initial?: Workspace }) {
           </button>
         </div>
       </header>
+      {!focus && <GalleryBar key={index} doc={doc} show={show} open={open}/>}
       {guided && (
         <div className="guided">
           <GraduationCap size={17} />
@@ -829,6 +860,7 @@ export default function App({ initial }: { initial?: Workspace }) {
       />
       {dialog && dialog !== "Assistant" && (
         <Dialogs
+          addModel={addModel}
           awards={awards}
           imported={(id) => {
             show(null);
