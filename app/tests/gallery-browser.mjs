@@ -113,7 +113,16 @@ try {
   const modelDoc = JSON.parse(await exported("Editable RoboSim project · JSON"));
   assert.deepEqual(modelDoc.items.map(i=>i.modelId),["sg90","draft:RP2040"]);
   console.log("Standalone hardware and KiCad package survive reload and export");
-  await page.setViewportSize({width:390,height:844});
+  for (const [width,height] of [[740,740], [360,740], [390,844]]) {
+    await page.setViewportSize({width,height});
+    for (const name of ["Examples","3D models"]) {
+      const hit = await page.getByRole("button",{name,exact:true}).evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      });
+      assert.ok(hit, name + " should be accessible at " + width + "px");
+    }
+  }
   await click("Examples");
   await capture("examples-mobile");
   await dialog.locator('[data-example="scout"]').click();

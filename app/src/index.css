@@ -2532,7 +2532,9 @@ progress {
   }
 }
 @media (max-width: 740px) {
-  .topbar {
+  /* The mode tabs wrap below the controls. Short desktop heights must not
+     collapse the second row over the workspace and gallery buttons. */
+  .app .topbar {
     height: auto;
     flex-wrap: wrap;
     padding: 9px 10px 7px;
